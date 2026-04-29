@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบการฝากครรภ์คุณภาพ | RTCOG Prenatal Care Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          'sarabun': ['Sarabun', 'sans-serif'],
+          'prompt': ['Prompt', 'sans-serif'],
+          'mono': ['IBM Plex Mono', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  * { font-family: 'Sarabun', sans-serif; }
+  h1, h2, h3, h4, .font-display { font-family: 'Prompt', sans-serif; }
+  .font-mono, code { font-family: 'IBM Plex Mono', monospace; }
+
+  body {
+    background: 
+      radial-gradient(ellipse at top left, rgba(244, 114, 182, 0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at top right, rgba(99, 102, 241, 0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom left, rgba(20, 184, 166, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(251, 146, 60, 0.12) 0%, transparent 50%),
+      linear-gradient(135deg, #0a0e1a 0%, #0f172a 50%, #0a0e1a 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+
+  /* Glassmorphism */
+  .glass {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .glass-lite {
+    background: rgba(30, 41, 59, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .glass-dark {
+    background: rgba(2, 6, 23, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* Pink accent for OB/GYN theme */
+  .accent-pink { color: #f9a8d4; }
+  .accent-rose { color: #fda4af; }
+  .accent-violet { color: #c4b5fd; }
+  .accent-teal { color: #5eead4; }
+  .accent-amber { color: #fcd34d; }
+  .accent-red { color: #fca5a5; }
+  .accent-emerald { color: #6ee7b7; }
+  .accent-sky { color: #7dd3fc; }
+
+  /* Tab styling */
+  .tab-btn {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(244, 114, 182, 0.2), rgba(168, 85, 247, 0.2));
+    border-color: rgba(244, 114, 182, 0.4);
+    color: #fce7f3;
+  }
+  .tab-btn.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 60%;
+    background: linear-gradient(to bottom, #f472b6, #a855f7);
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* Section transitions */
+  .section { display: none; animation: fadeIn 0.4s ease-out; }
+  .section.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Workflow nodes */
+  .node {
+    transition: all 0.25s ease;
+  }
+  .node:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(244, 114, 182, 0.15);
+  }
+
+  /* Connector lines */
+  .connector {
+    position: relative;
+  }
+  .connector::after {
+    content: '';
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    width: 2px;
+    height: 16px;
+    background: linear-gradient(to bottom, rgba(244, 114, 182, 0.6), rgba(244, 114, 182, 0.1));
+  }
+
+  /* Pulsing dot */
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.6); }
+    70% { box-shadow: 0 0 0 8px rgba(244, 114, 182, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0); }
+  }
+  .pulse-dot {
+    animation: pulse-ring 2s infinite;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+  ::-webkit-scrollbar-thumb { 
+    background: linear-gradient(to bottom, #f472b6, #a855f7);
+    border-radius: 4px;
+  }
+
+  /* Severity badges */
+  .badge-severe {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(185, 28, 28, 0.3));
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+  }
+  .badge-warning {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.2), rgba(180, 83, 9, 0.3));
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fcd34d;
+  }
+  .badge-success {
+    background: linear-gradient(135deg, rgba(5, 150, 105, 0.2), rgba(4, 120, 87, 0.3));
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #6ee7b7;
+  }
+  .badge-info {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(3, 105, 161, 0.3));
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #7dd3fc;
+  }
+  .badge-pink {
+    background: linear-gradient(135deg, rgba(219, 39, 119, 0.2), rgba(190, 24, 93, 0.3));
+    border: 1px solid rgba(244, 114, 182, 0.4);
+    color: #f9a8d4;
+  }
+
+  /* Trimester gradient bars */
+  .tri1 { background: linear-gradient(90deg, #fda4af, #f9a8d4); }
+  .tri2 { background: linear-gradient(90deg, #c4b5fd, #a5b4fc); }
+  .tri3 { background: linear-gradient(90deg, #5eead4, #6ee7b7); }
+
+  /* Checklist */
+  .check-item {
+    transition: all 0.2s;
+  }
+  .check-item:hover {
+    background: rgba(244, 114, 182, 0.08);
+  }
+  .check-item input:checked + label {
+    color: #6ee7b7;
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  /* Number circles */
+  .num-circle {
+    width: 32px; height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+  }
+
+  /* Decision diamond */
+  .diamond {
+    transform: rotate(45deg);
+    width: 80px; height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+  .diamond > span { transform: rotate(-45deg); font-size: 0.75rem; text-align: center; }
+
+  /* Animated gradient border */
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    background: linear-gradient(135deg, #f472b6, #a855f7, #6366f1, #14b8a6);
+    border-radius: inherit;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: white; color: black; }
+    .no-print { display: none !important; }
+    .glass, .glass-lite { background: white; border: 1px solid #ddd; backdrop-filter: none; }
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: relative;
+  }
+  .tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(2, 6, 23, 0.95);
+    border: 1px solid rgba(244, 114, 182, 0.3);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    z-index: 50;
+    transition: all 0.2s;
+  }
+  .tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Calculator inputs */
+  .calc-input {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(244, 114, 182, 0.2);
+    color: #f1f5f9;
+    border-radius: 8px;
+    padding: 10px 14px;
+    width: 100%;
+    transition: all 0.2s;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .calc-input:focus {
+    outline: none;
+    border-color: rgba(244, 114, 182, 0.6);
+    box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.15);
+  }
+
+  /* Topbar logo glow */
+  .logo-glow {
+    text-shadow: 0 0 20px rgba(244, 114, 182, 0.5);
+  }
+
+  /* Risk indicator */
+  .risk-low { background: linear-gradient(90deg, #10b981, #059669); }
+  .risk-mod { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .risk-high { background: linear-gradient(90deg, #ef4444, #b91c1c); }
+</style>
+</head>
+<body class="font-sarabun">
+
+<!-- Header -->
+<header class="glass-dark sticky top-0 z-40 border-b border-white/5">
+  <div class="max-w-[1600px] mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="relative">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-400 via-fuchsia-500 to-violet-600 flex items-center justify-center shadow-lg shadow-pink-500/30">
+          <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </div>
+        <span class="absolute -top-1 -right-1 w-3 h-3 bg-pink-400 rounded-full pulse-dot"></span>
+      </div>
+      <div>
+        <h1 class="font-display font-bold text-xl text-white logo-glow">ระบบฝากครรภ์คุณภาพ</h1>
+        <p class="text-xs text-pink-200/70 font-mono tracking-wider">RTCOG Prenatal Care Workflow · v1.0</p>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-3">
+      <div class="glass-lite px-4 py-2 rounded-lg flex items-center gap-2 text-xs">
+        <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
+        <span class="text-slate-300">อ้างอิง: CPG OB 66-029 / 63-021 / 64-026</span>
+      </div>
+      <button onclick="window.print()" class="no-print glass-lite px-4 py-2 rounded-lg text-xs hover:bg-pink-500/10 transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        พิมพ์
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Main Container -->
+<div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
+  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+
+    <!-- Sidebar Navigation -->
+    <aside class="lg:sticky lg:top-24 lg:self-start no-print">
+      <div class="glass rounded-2xl p-4">
+        <p class="text-[10px] uppercase tracking-widest text-pink-300/60 font-mono mb-3 px-2">Workflow Navigation</p>
+        <nav class="flex flex-col gap-1">
+          <button onclick="showSection('overview')" class="tab-btn active text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="overview">
+            <span class="text-lg">🌸</span>
+            <span>ภาพรวม Workflow</span>
+          </button>
+          <button onclick="showSection('first-visit')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="first-visit">
+            <span class="text-lg">🩺</span>
+            <span>ฝากครรภ์ครั้งแรก</span>
+          </button>
+          <button onclick="showSection('schedule')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="schedule">
+            <span class="text-lg">📅</span>
+            <span>ตารางนัด & Lab</span>
+          </button>
+          <button onclick="showSection('risk')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="risk">
+            <span class="text-lg">⚠️</span>
+            <span>คัดกรองความเสี่ยง</span>
+          </button>
+          <button onclick="showSection('htn')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="htn">
+            <span class="text-lg">💢</span>
+            <span>ความดันโลหิตสูง</span>
+          </button>
+          <button onclick="showSection('fetal')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="fetal">
+            <span class="text-lg">👶</span>
+            <span>ประเมินทารกในครรภ์</span>
+          </button>
+          <button onclick="showSection('vaccine')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="vaccine">
+            <span class="text-lg">💉</span>
+            <span>วัคซีน & เวชภัณฑ์</span>
+          </button>
+          <button onclick="showSection('referral')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="referral">
+            <span class="text-lg">🚑</span>
+            <span>ส่งต่อ MFM</span>
+          </button>
+          <button onclick="showSection('calc')" class="tab-btn text-left px-4 py-3 rounded-lg border border-transparent hover:bg-white/5 text-sm flex items-center gap-3" data-tab="calc">
+            <span class="text-lg">🧮</span>
+            <span>เครื่องมือคำนวณ</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Quick Reference Card -->
+      <div class="glass rounded-2xl p-4 mt-4">
+        <p class="text-[10px] uppercase tracking-widest text-violet-300/60 font-mono mb-3 px-1">Quick Reference</p>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between p-2 rounded glass-lite">
+            <span class="text-slate-400">BP สูง</span>
+            <span class="font-mono text-amber-300">≥140/90</span>
+          </div>
+          <div class="flex justify-between p-2 rounded glass-lite">
+            <span class="text-slate-400">BP รุนแรง</span>
+            <span class="font-mono text-red-300">≥160/110</span>
+          </div>
+          <div class="flex justify-between p-2 rounded glass-lite">
+            <span class="text-slate-400">Proteinuria</span>
+            <span class="font-mono text-amber-300">≥300mg/24h</span>
+          </div>
+          <div class="flex justify-between p-2 rounded glass-lite">
+            <span class="text-slate-400">Aspirin</span>
+            <span class="font-mono text-pink-300">150 mg/d</span>
+          </div>
+          <div class="flex justify-between p-2 rounded glass-lite">
+            <span class="text-slate-400">เริ่มนับลูกดิ้น</span>
+            <span class="font-mono text-emerald-300">28 wk</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="min-w-0">
+
+      <!-- ========== SECTION: OVERVIEW ========== -->
+      <section id="overview" class="section active">
+        <!-- Hero -->
+        <div class="glass rounded-3xl p-8 mb-6 relative overflow-hidden">
+          <div class="absolute -top-20 -right-20 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-violet-500/20 rounded-full blur-3xl"></div>
+          <div class="relative">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-lite mb-4 text-xs">
+              <span class="w-2 h-2 bg-pink-400 rounded-full pulse-dot"></span>
+              <span class="text-pink-200">RTCOG Clinical Practice Guidelines</span>
+            </div>
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-3">
+              ระบบการฝากครรภ์<br/>
+              <span class="bg-gradient-to-r from-pink-300 via-fuchsia-300 to-violet-300 bg-clip-text text-transparent">ที่มีคุณภาพและครบวงจร</span>
+            </h2>
+            <p class="text-slate-300/80 max-w-3xl leading-relaxed">
+              เชื่อมโยงแนวทางเวชปฏิบัติ 3 ฉบับของราชวิทยาลัยสูตินรีแพทย์แห่งประเทศไทย ครอบคลุมการดูแลตั้งแต่ฝากครรภ์ครั้งแรก การคัดกรองความเสี่ยง การจัดการความดันโลหิตสูง การประเมินสุขภาพทารกในครรภ์ จนถึงการเตรียมคลอด
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 CPGs -->
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center text-white font-bold">1</div>
+              <span class="text-[10px] font-mono text-pink-300/70">OB 66-029</span>
+            </div>
+            <h3 class="font-display font-semibold text-white mb-1">Prenatal Care</h3>
+            <p class="text-xs text-slate-400">การดูแลสตรีตั้งครรภ์ ตั้งแต่ครั้งแรก ถึงเตรียมคลอด</p>
+          </div>
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-white font-bold">2</div>
+              <span class="text-[10px] font-mono text-violet-300/70">OB 63-021</span>
+            </div>
+            <h3 class="font-display font-semibold text-white mb-1">Hypertensive Disorders</h3>
+            <p class="text-xs text-slate-400">การดูแลความดันโลหิตสูง · Preeclampsia · Eclampsia</p>
+          </div>
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-white font-bold">3</div>
+              <span class="text-[10px] font-mono text-teal-300/70">OB 64-026</span>
+            </div>
+            <h3 class="font-display font-semibold text-white mb-1">Antepartum Surveillance</h3>
+            <p class="text-xs text-slate-400">การประเมินสุขภาพทารกในครรภ์ NST · BPP · Doppler</p>
+          </div>
+        </div>
+
+        <!-- Master Workflow Visualization -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-1">🌸 Master Workflow</h3>
+          <p class="text-sm text-slate-400 mb-6">เส้นทางการดูแลตั้งครรภ์ตามไตรมาส</p>
+
+          <!-- Trimester Timeline -->
+          <div class="space-y-6">
+            <!-- Trimester 1 -->
+            <div class="glass-lite rounded-xl p-5 border-l-4 border-rose-400">
+              <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-full tri1 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-pink-500/30">T1</div>
+                  <div>
+                    <h4 class="font-display font-bold text-white">ไตรมาสแรก (≤ 12 สัปดาห์)</h4>
+                    <p class="text-xs text-slate-400">ฝากครรภ์เนิ่นๆ · ก่อน 10 สัปดาห์ดีที่สุด</p>
+                  </div>
+                </div>
+                <span class="badge-pink px-3 py-1 rounded-full text-xs font-medium">1 visit (WHO)</span>
+              </div>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-pink font-semibold block mb-1">📋 ซักประวัติ</span>
+                  <span class="text-slate-400">โรคประจำตัว · สูติกรรม · พันธุกรรม · จิตเวช</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-pink font-semibold block mb-1">🔬 Lab พื้นฐาน</span>
+                  <span class="text-slate-400">CBC · ABO/Rh · Thalassemia · HBsAg · HIV · VDRL · UA</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-pink font-semibold block mb-1">🧬 คัดกรองดาวน์</span>
+                  <span class="text-slate-400">Combined test 10-14 wk หรือ NIPT > 10 wk</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-pink font-semibold block mb-1">⚖️ ประเมินเสี่ยง</span>
+                  <span class="text-slate-400">Preeclampsia · GDM · Preterm · เริ่ม ASA หากเสี่ยง</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Trimester 2 -->
+            <div class="glass-lite rounded-xl p-5 border-l-4 border-violet-400">
+              <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-full tri2 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-violet-500/30">T2</div>
+                  <div>
+                    <h4 class="font-display font-bold text-white">ไตรมาสที่สอง (13-27 สัปดาห์)</h4>
+                    <p class="text-xs text-slate-400">ตรวจอัลตร้าซาวด์โครงสร้าง · คัดกรองเบาหวาน</p>
+                  </div>
+                </div>
+                <span class="badge-info px-3 py-1 rounded-full text-xs font-medium">2 visits (WHO)</span>
+              </div>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-violet font-semibold block mb-1">📡 Anomaly Scan</span>
+                  <span class="text-slate-400">18-22 wk ตรวจโครงสร้างทารกทุกราย</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-violet font-semibold block mb-1">📏 Cervical Length</span>
+                  <span class="text-slate-400">16-24 wk ในรายเสี่ยงคลอดก่อนกำหนด</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-violet font-semibold block mb-1">🍬 GDM Screen</span>
+                  <span class="text-slate-400">24-28 wk: 50g GCT (2-step) หรือ 75g OGTT</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-violet font-semibold block mb-1">💉 dT/Tdap</span>
+                  <span class="text-slate-400">ตามตารางวัคซีนบาดทะยัก</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Trimester 3 -->
+            <div class="glass-lite rounded-xl p-5 border-l-4 border-teal-400">
+              <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-full tri3 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-teal-500/30">T3</div>
+                  <div>
+                    <h4 class="font-display font-bold text-white">ไตรมาสที่สาม (≥ 28 สัปดาห์)</h4>
+                    <p class="text-xs text-slate-400">นับลูกดิ้น · GBS · เตรียมคลอด</p>
+                  </div>
+                </div>
+                <span class="badge-success px-3 py-1 rounded-full text-xs font-medium">5 visits (WHO)</span>
+              </div>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-teal font-semibold block mb-1">👣 นับลูกดิ้น</span>
+                  <span class="text-slate-400">เริ่ม 28 wk ทุกราย</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-teal font-semibold block mb-1">🔁 Lab ซ้ำ</span>
+                  <span class="text-slate-400">28-32 wk: Hct, VDRL, HIV</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-teal font-semibold block mb-1">🦠 GBS Culture</span>
+                  <span class="text-slate-400">35-37 wk เก็บช่องคลอด-ทวารหนัก</span>
+                </div>
+                <div class="glass-dark rounded-lg p-3 text-xs">
+                  <span class="accent-teal font-semibold block mb-1">💉 Tdap</span>
+                  <span class="text-slate-400">27-36 wk ทุกครรภ์</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass rounded-xl p-4 node">
+            <p class="text-[10px] uppercase font-mono text-pink-300/60 tracking-wider mb-1">Maternal Mortality</p>
+            <p class="text-2xl font-bold text-white">22 <span class="text-xs text-slate-400">/100,000</span></p>
+            <p class="text-xs text-slate-400 mt-1">ประเทศไทย พ.ศ. 2561</p>
+          </div>
+          <div class="glass rounded-xl p-4 node">
+            <p class="text-[10px] uppercase font-mono text-violet-300/60 tracking-wider mb-1">HTN in Pregnancy</p>
+            <p class="text-2xl font-bold text-white">5-10<span class="text-xs text-slate-400">%</span></p>
+            <p class="text-xs text-slate-400 mt-1">อุบัติการณ์ความดันสูงขณะตั้งครรภ์</p>
+          </div>
+          <div class="glass rounded-xl p-4 node">
+            <p class="text-[10px] uppercase font-mono text-teal-300/60 tracking-wider mb-1">Birth Defects</p>
+            <p class="text-2xl font-bold text-white">2-4<span class="text-xs text-slate-400">%</span></p>
+            <p class="text-xs text-slate-400 mt-1">ทารกพิการแต่กำเนิด</p>
+          </div>
+          <div class="glass rounded-xl p-4 node">
+            <p class="text-[10px] uppercase font-mono text-amber-300/60 tracking-wider mb-1">PE → Mortality</p>
+            <p class="text-2xl font-bold text-white">29<span class="text-xs text-slate-400">%</span></p>
+            <p class="text-xs text-slate-400 mt-1">ของการเสียชีวิตจากการตั้งครรภ์โดยตรง</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: FIRST VISIT ========== -->
+      <section id="first-visit" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-pink-400 to-rose-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">🩺 ฝากครรภ์ครั้งแรก (First Visit)</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">ควรเริ่มก่อนอายุครรภ์ 10 สัปดาห์ เพื่อยืนยัน GA · ประเมินความเสี่ยง · ตรวจ Lab พื้นฐาน · ประเมินโรคประจำตัว</p>
+        </div>
+
+        <!-- 5-Step Workflow -->
+        <div class="grid lg:grid-cols-5 gap-3 mb-6">
+          <!-- Step 1 -->
+          <div class="glass rounded-xl p-4 node connector">
+            <div class="num-circle bg-gradient-to-br from-pink-400 to-rose-500 text-white mb-3">1</div>
+            <h4 class="font-semibold text-white text-sm mb-2">ซักประวัติ</h4>
+            <ul class="space-y-1 text-[11px] text-slate-300">
+              <li>• อายุรกรรม · ยา · แพ้</li>
+              <li>• ศัลยกรรม · bariatric</li>
+              <li>• ครอบครัว · พันธุกรรม</li>
+              <li>• สูติกรรมก่อน</li>
+              <li>• ประจำเดือน · คุมกำเนิด</li>
+              <li>• ครรภ์ปัจจุบัน</li>
+              <li>• อาชีพ · อาหาร · ออกกำลัง</li>
+              <li>• <span class="accent-amber">จิตเวช · DV · สารเสพติด</span></li>
+            </ul>
+          </div>
+          <!-- Step 2 -->
+          <div class="glass rounded-xl p-4 node connector">
+            <div class="num-circle bg-gradient-to-br from-fuchsia-400 to-violet-500 text-white mb-3">2</div>
+            <h4 class="font-semibold text-white text-sm mb-2">ตรวจร่างกาย</h4>
+            <ul class="space-y-1 text-[11px] text-slate-300">
+              <li>• <span class="accent-pink">BP · น้ำหนัก · ส่วนสูง · BMI</span></li>
+              <li>• ตรวจร่างกายทุกระบบ</li>
+              <li>• ตรวจภายใน:</li>
+              <li class="pl-3">- อวัยวะเพศภายนอก</li>
+              <li class="pl-3">- สารคัดหลั่ง</li>
+              <li class="pl-3">- ปากมดลูก</li>
+              <li class="pl-3">- ขนาดมดลูก/ปีกมดลูก</li>
+            </ul>
+          </div>
+          <!-- Step 3 -->
+          <div class="glass rounded-xl p-4 node connector">
+            <div class="num-circle bg-gradient-to-br from-violet-400 to-indigo-500 text-white mb-3">3</div>
+            <h4 class="font-semibold text-white text-sm mb-2">Lab พื้นฐาน</h4>
+            <ul class="space-y-1 text-[11px] text-slate-300">
+              <li>• <span class="accent-violet">CBC</span> (Hb/Hct)</li>
+              <li>• <span class="accent-violet">Thal screen</span> (MCV+DCIP/HbE)</li>
+              <li>• <span class="accent-violet">ABO/Rh</span></li>
+              <li>• Pap/HPV (ถ้าไม่ตรวจ 3-5 ปี)</li>
+              <li>• UA / Urine culture</li>
+              <li>• <span class="accent-violet">VDRL</span> (Reverse algorithm)</li>
+              <li>• <span class="accent-violet">HBsAg · HIV</span></li>
+              <li>• Aneuploidy counseling</li>
+              <li>• <span class="accent-violet">Ultrasound</span></li>
+            </ul>
+          </div>
+          <!-- Step 4 -->
+          <div class="glass rounded-xl p-4 node connector">
+            <div class="num-circle bg-gradient-to-br from-teal-400 to-cyan-500 text-white mb-3">4</div>
+            <h4 class="font-semibold text-white text-sm mb-2">ประเมินความเสี่ยง</h4>
+            <ul class="space-y-1 text-[11px] text-slate-300">
+              <li>• <span class="accent-teal">เบาหวานขณะตั้งครรภ์</span> (early test if high risk)</li>
+              <li>• <span class="accent-teal">ครรภ์เป็นพิษ</span> → พิจารณา ASA 150 mg</li>
+              <li>• <span class="accent-teal">คลอดก่อนกำหนด</span> → CL 16-24 wk</li>
+              <li>• <span class="accent-teal">Aneuploidy</span></li>
+              <li>• ส่งต่อ MFM ถ้ามีข้อบ่งชี้</li>
+            </ul>
+          </div>
+          <!-- Step 5 -->
+          <div class="glass rounded-xl p-4 node">
+            <div class="num-circle bg-gradient-to-br from-emerald-400 to-teal-500 text-white mb-3">5</div>
+            <h4 class="font-semibold text-white text-sm mb-2">บันทึก & นัดติดตาม</h4>
+            <ul class="space-y-1 text-[11px] text-slate-300">
+              <li>• สมุดฝากครรภ์มาตรฐาน</li>
+              <li>• <span class="accent-emerald">Folic 0.4 mg</span> + Iron</li>
+              <li>• <span class="accent-emerald">Iodine 220 mcg</span></li>
+              <li>• <span class="accent-emerald">Calcium</span> 1,000 mg</li>
+              <li>• ให้ความรู้: อาหาร · ออกกำลัง · ห้ามดื่ม-สูบ</li>
+              <li>• นัดติดตามตามแผน</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Checklist -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-1">✅ Checklist ฝากครรภ์ครั้งแรก</h3>
+          <p class="text-sm text-slate-400 mb-4">คลิกเพื่อ tick รายการที่ทำแล้ว (ใช้ติดตามในการประเมิน HA)</p>
+          <div class="grid md:grid-cols-2 gap-2 text-sm">
+            <!-- Auto-generated checklist items -->
+            <div id="firstVisitChecklist" class="contents"></div>
+          </div>
+        </div>
+
+        <!-- High-Risk Indicators -->
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🚨 ตัวชี้วัดเสี่ยงที่ต้องระวังเป็นพิเศษ</h3>
+          <div class="grid md:grid-cols-3 gap-3">
+            <div class="glass-lite rounded-xl p-4 border border-red-500/20">
+              <h4 class="text-red-300 font-semibold mb-2 text-sm">🩸 Preeclampsia High Risk</h4>
+              <ul class="text-xs text-slate-300 space-y-1">
+                <li>• เคย PE ครรภ์ก่อน</li>
+                <li>• HTN เรื้อรัง / ไต / DM / SLE / APS</li>
+                <li>• อายุ ≥ 35, ครรภ์แรก</li>
+                <li>• BMI ≥ 30, ครรภ์แฝด</li>
+                <li class="text-pink-300 font-semibold pt-1">→ ASA 150 mg ก่อนนอน 11-36 wk</li>
+              </ul>
+            </div>
+            <div class="glass-lite rounded-xl p-4 border border-amber-500/20">
+              <h4 class="text-amber-300 font-semibold mb-2 text-sm">🍬 GDM High Risk</h4>
+              <ul class="text-xs text-slate-300 space-y-1">
+                <li>• BMI ≥ 30 kg/m²</li>
+                <li>• ญาติสายตรงเป็น DM2</li>
+                <li>• เคย GDM / IGT</li>
+                <li>• PCOS, ใช้ steroid</li>
+                <li>• เคยคลอด LGA / macrosomia</li>
+                <li class="text-amber-300 font-semibold pt-1">→ ตรวจเร็วที่สุด แล้วซ้ำ 24-28 wk</li>
+              </ul>
+            </div>
+            <div class="glass-lite rounded-xl p-4 border border-violet-500/20">
+              <h4 class="text-violet-300 font-semibold mb-2 text-sm">⏳ Preterm High Risk</h4>
+              <ul class="text-xs text-slate-300 space-y-1">
+                <li>• เคยคลอดก่อนกำหนด</li>
+                <li>• ปากมดลูกสั้น (CL &lt; 25 mm)</li>
+                <li>• ครรภ์แฝด</li>
+                <li>• ครรภ์ปัจจุบันมีน้ำเดิน</li>
+                <li class="text-violet-300 font-semibold pt-1">→ Progesterone, CL @ 16-24 wk</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: SCHEDULE ========== -->
+      <section id="schedule" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-violet-400 to-indigo-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">📅 ตารางนัด & การตรวจทางห้องปฏิบัติการ</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">WHO 2016: 8 ครั้ง · กรมอนามัย พ.ศ. 2565: ฝากครรภ์ก่อน 12 สัปดาห์ + ติดตามต่อเนื่อง</p>
+        </div>
+
+        <!-- WHO 8-Visit Schedule -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">WHO 8-Contact Model</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-white/10">
+                  <th class="text-left py-3 px-2 text-pink-300 font-semibold">ครั้งที่</th>
+                  <th class="text-left py-3 px-2 text-pink-300 font-semibold">อายุครรภ์ (สัปดาห์)</th>
+                  <th class="text-left py-3 px-2 text-pink-300 font-semibold">ไตรมาส</th>
+                  <th class="text-left py-3 px-2 text-pink-300 font-semibold">กิจกรรมสำคัญ</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-300">
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">1</td>
+                  <td class="py-3 px-2 font-mono">≤ 12</td>
+                  <td class="py-3 px-2"><span class="badge-pink px-2 py-0.5 rounded text-[10px]">T1</span></td>
+                  <td class="py-3 px-2">ซักประวัติ · ตรวจร่างกาย · Lab พื้นฐานครบชุด · USG · ประเมินความเสี่ยง · เริ่ม ASA หากเสี่ยง PE</td>
+                </tr>
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">2</td>
+                  <td class="py-3 px-2 font-mono">20</td>
+                  <td class="py-3 px-2"><span class="badge-info px-2 py-0.5 rounded text-[10px]">T2</span></td>
+                  <td class="py-3 px-2">USG ตรวจโครงสร้างทารก (18-22 wk) · ติดตาม BP · น้ำหนัก · ความสูงยอดมดลูก</td>
+                </tr>
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">3</td>
+                  <td class="py-3 px-2 font-mono">26</td>
+                  <td class="py-3 px-2"><span class="badge-info px-2 py-0.5 rounded text-[10px]">T2</span></td>
+                  <td class="py-3 px-2">GDM screening 24-28 wk (50g GCT หรือ 75g OGTT) · ประเมินสุขภาพจิต</td>
+                </tr>
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">4</td>
+                  <td class="py-3 px-2 font-mono">30</td>
+                  <td class="py-3 px-2"><span class="badge-success px-2 py-0.5 rounded text-[10px]">T3</span></td>
+                  <td class="py-3 px-2">Lab ซ้ำ: Hct, VDRL, HIV @ 28-32 wk · เริ่มนับลูกดิ้น @ 28 wk · Tdap 27-36 wk</td>
+                </tr>
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">5</td>
+                  <td class="py-3 px-2 font-mono">34</td>
+                  <td class="py-3 px-2"><span class="badge-success px-2 py-0.5 rounded text-[10px]">T3</span></td>
+                  <td class="py-3 px-2">ติดตามทารก · ส่วนนำของทารก · ประเมิน FGR หากเสี่ยง</td>
+                </tr>
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">6</td>
+                  <td class="py-3 px-2 font-mono">36</td>
+                  <td class="py-3 px-2"><span class="badge-success px-2 py-0.5 rounded text-[10px]">T3</span></td>
+                  <td class="py-3 px-2">GBS culture 35-37 wk · ประเมินส่วนนำ · เตรียมแผนคลอด · PV หากไม่มีข้อห้าม</td>
+                </tr>
+                <tr class="border-b border-white/5 hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">7</td>
+                  <td class="py-3 px-2 font-mono">38</td>
+                  <td class="py-3 px-2"><span class="badge-success px-2 py-0.5 rounded text-[10px]">T3</span></td>
+                  <td class="py-3 px-2">ประเมินอุ้งเชิงกราน · วางแผนการคลอด · ให้คำปรึกษา</td>
+                </tr>
+                <tr class="hover:bg-white/5">
+                  <td class="py-3 px-2 font-mono">8</td>
+                  <td class="py-3 px-2 font-mono">40</td>
+                  <td class="py-3 px-2"><span class="badge-success px-2 py-0.5 rounded text-[10px]">T3</span></td>
+                  <td class="py-3 px-2">ประเมินการคลอด · เฝ้าระวัง postdate (≥ 41 wk เริ่ม antenatal testing 1-2 ครั้ง/wk)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Lab Schedule Cards -->
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+          <!-- T1 Lab -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-display font-bold text-white">Lab ไตรมาส 1</h4>
+              <span class="tri1 text-white text-xs font-bold px-2 py-0.5 rounded-full">T1</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex justify-between"><span>CBC + Hb/Hct</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>Thalassemia screen</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>ABO + Rh</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>VDRL (Reverse algo)</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>HBsAg</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>HIV serology</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>Urinalysis ± culture</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>Pap/HPV (ถ้าครบกำหนด)</span><span class="font-mono accent-pink">✓</span></li>
+              <li class="flex justify-between"><span>Aneuploidy: PAPP-A + βhCG</span><span class="font-mono accent-pink">10-14 wk</span></li>
+              <li class="flex justify-between"><span>USG dating</span><span class="font-mono accent-pink">✓</span></li>
+            </ul>
+          </div>
+          <!-- T2 Lab -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-display font-bold text-white">Lab ไตรมาส 2</h4>
+              <span class="tri2 text-white text-xs font-bold px-2 py-0.5 rounded-full">T2</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex justify-between"><span>Quad/Triple test</span><span class="font-mono accent-violet">15-20 wk</span></li>
+              <li class="flex justify-between"><span>Anomaly USG</span><span class="font-mono accent-violet">18-22 wk</span></li>
+              <li class="flex justify-between"><span>Cervical length</span><span class="font-mono accent-violet">16-24 wk</span></li>
+              <li class="flex justify-between"><span>50g GCT (1-step)</span><span class="font-mono accent-violet">24-28 wk</span></li>
+              <li class="flex justify-between"><span>หรือ 75g OGTT</span><span class="font-mono accent-violet">24-28 wk</span></li>
+              <li class="flex justify-between"><span>หรือ 100g OGTT (2-step)</span><span class="font-mono accent-violet">หาก GCT ผิดปกติ</span></li>
+            </ul>
+            <div class="mt-3 pt-3 border-t border-white/5 text-[11px] text-amber-300/80">
+              💡 75g OGTT: FBS&lt;92, 1h&lt;180, 2h&lt;153 mg/dL · ผิดปกติ ≥ 1 ค่า
+            </div>
+          </div>
+          <!-- T3 Lab -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-display font-bold text-white">Lab ไตรมาส 3</h4>
+              <span class="tri3 text-white text-xs font-bold px-2 py-0.5 rounded-full">T3</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex justify-between"><span>Hb/Hct ซ้ำ</span><span class="font-mono accent-teal">28-32 wk</span></li>
+              <li class="flex justify-between"><span>VDRL ซ้ำ</span><span class="font-mono accent-teal">28-32 wk</span></li>
+              <li class="flex justify-between"><span>HIV ซ้ำ</span><span class="font-mono accent-teal">28-32 wk</span></li>
+              <li class="flex justify-between"><span>GBS culture</span><span class="font-mono accent-teal">35-37 wk</span></li>
+              <li class="flex justify-between"><span>NST (เสี่ยง)</span><span class="font-mono accent-teal">≥ 32 wk</span></li>
+              <li class="flex justify-between"><span>USG growth + AFI</span><span class="font-mono accent-teal">PRN</span></li>
+              <li class="flex justify-between"><span>Doppler (FGR)</span><span class="font-mono accent-teal">PRN</span></li>
+            </ul>
+            <div class="mt-3 pt-3 border-t border-white/5 text-[11px] text-emerald-300/80">
+              💡 ยกเว้น GBS bacteriuria หรือเคยคลอด GBS infected baby (ไม่ต้อง culture)
+            </div>
+          </div>
+        </div>
+
+        <!-- VDRL Reverse Algorithm -->
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🧪 Syphilis Reverse Algorithm</h3>
+          <div class="grid md:grid-cols-5 gap-3 items-center">
+            <div class="glass-lite rounded-lg p-4 text-center">
+              <div class="text-xs text-pink-300 mb-1">Step 1</div>
+              <div class="font-bold text-white text-sm">Treponemal test</div>
+              <div class="text-[10px] text-slate-400 mt-1">ELISA / CLIA</div>
+            </div>
+            <div class="text-center text-pink-400 text-xl">→</div>
+            <div class="glass-lite rounded-lg p-4 text-center">
+              <div class="text-xs text-amber-300 mb-1">Reactive</div>
+              <div class="font-bold text-white text-sm">Non-treponemal</div>
+              <div class="text-[10px] text-slate-400 mt-1">VDRL / RPR + titer</div>
+            </div>
+            <div class="text-center text-pink-400 text-xl">→</div>
+            <div class="glass-lite rounded-lg p-4 text-center">
+              <div class="text-xs text-violet-300 mb-1">Confirm</div>
+              <div class="font-bold text-white text-sm">2nd Treponemal</div>
+              <div class="text-[10px] text-slate-400 mt-1">TPHA / TPPA</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 mt-4">📌 ลด false negative ใน late latent syphilis (~25-30%) เทียบกับ traditional algorithm ที่เริ่มจาก NTT</p>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: RISK ========== -->
+      <section id="risk" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-amber-400 to-red-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">⚠️ คัดกรองความเสี่ยง</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">FIGO 2019 Combined test สำหรับคัดกรอง Preterm Preeclampsia ในไตรมาสแรก + GDM Screen + Preterm Risk</p>
+        </div>
+
+        <!-- FIGO Preeclampsia Screening -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-1">🩸 FIGO Preterm Preeclampsia Screening (11+0 - 13+6 wk)</h3>
+          <p class="text-sm text-slate-400 mb-4">วิธีที่ดีที่สุด: ปัจจัยเสี่ยงมารดา + MAP + UTPI + PLGF (Detection rate 74.8% สำหรับ preterm PE)</p>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <!-- Risk Factors -->
+            <div class="glass-lite rounded-xl p-4">
+              <h4 class="text-pink-300 font-semibold mb-3">📊 ปัจจัยเสี่ยงมารดา</h4>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="space-y-1">
+                  <p class="text-slate-400 text-[10px] uppercase font-mono mb-1">ลักษณะพื้นฐาน</p>
+                  <div class="text-slate-300">• อายุ ≥ 35 ปี</div>
+                  <div class="text-slate-300">• ครรภ์แรก</div>
+                  <div class="text-slate-300">• เคย PE</div>
+                  <div class="text-slate-300">• Interval &lt;12 / &gt;72 mo</div>
+                  <div class="text-slate-300">• ART · พี่น้องเป็น PE</div>
+                  <div class="text-slate-300">• BMI ≥ 30</div>
+                  <div class="text-slate-300">• เชื้อชาติ Afro/S.Asian</div>
+                  <div class="text-slate-300">• สูบบุหรี่</div>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-slate-400 text-[10px] uppercase font-mono mb-1">โรคประจำตัว</p>
+                  <div class="text-slate-300">• DM type 1, 2</div>
+                  <div class="text-slate-300">• GDM</div>
+                  <div class="text-slate-300">• HTN เรื้อรัง</div>
+                  <div class="text-slate-300">• โรคไต</div>
+                  <div class="text-slate-300">• SLE</div>
+                  <div class="text-slate-300">• APS</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Combined Test Components -->
+            <div class="glass-lite rounded-xl p-4">
+              <h4 class="text-violet-300 font-semibold mb-3">🔬 Combined Test</h4>
+              <div class="space-y-2 text-xs">
+                <div class="glass-dark rounded-lg p-2">
+                  <span class="font-semibold text-white">MAP</span> = dBP + (sBP-dBP)/3
+                  <p class="text-slate-400 mt-1">นั่งพัก 5 นาที · cuff ขนาดเหมาะสม · วัด 2 แขน × 2 ครั้ง</p>
+                </div>
+                <div class="glass-dark rounded-lg p-2">
+                  <span class="font-semibold text-white">UTPI</span> · Doppler 11-13+6 wk
+                  <p class="text-slate-400 mt-1">CRL 42-84 mm · ระดับ internal os · &gt;90th percentile = ผิดปกติ</p>
+                </div>
+                <div class="glass-dark rounded-lg p-2">
+                  <span class="font-semibold text-white">Serum PLGF</span>
+                  <p class="text-slate-400 mt-1">ค่าต่ำในไตรมาสแรก = เสี่ยง PE สูง</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FIGO Action Plan -->
+          <div class="mt-4 glass-lite rounded-xl p-4 border-l-4 border-pink-400">
+            <h4 class="font-semibold text-white mb-2">🎯 ผลลัพธ์: ความเสี่ยง preterm PE > 1:100</h4>
+            <div class="grid md:grid-cols-3 gap-3 text-xs">
+              <div class="glass-dark rounded-lg p-3">
+                <p class="accent-pink font-semibold mb-1">💊 Aspirin Prophylaxis</p>
+                <p class="text-slate-300">150 mg ก่อนนอน · 11 ถึง 36 wk · ลด preterm PE 62%</p>
+              </div>
+              <div class="glass-dark rounded-lg p-3">
+                <p class="accent-emerald font-semibold mb-1">🥛 Calcium</p>
+                <p class="text-slate-300">หากบริโภค &lt; 800 mg/d → เสริม ≥ 1 g/d</p>
+              </div>
+              <div class="glass-dark rounded-lg p-3">
+                <p class="accent-teal font-semibold mb-1">📈 ติดตาม</p>
+                <p class="text-slate-300">BP + Urine protein ทุกครั้ง · Growth scan ตามข้อบ่งชี้</p>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-3">🌐 คำนวณความเสี่ยง: <span class="font-mono accent-sky">fetalmedicine.org/research/assess/preeclampsia</span></p>
+          </div>
+        </div>
+
+        <!-- GDM Screening Decision Tree -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🍬 GDM Screening Decision Tree</h3>
+          <div class="space-y-3">
+            <div class="glass-lite rounded-lg p-3 flex items-center justify-between">
+              <span class="text-sm">มีปัจจัยเสี่ยง? (BMI≥30, FH-DM2, เคย GDM, IGT, PCOS, steroid, เคย LGA/macrosomia)</span>
+            </div>
+            <div class="grid md:grid-cols-2 gap-3">
+              <div class="glass-lite rounded-lg p-4 border-l-4 border-red-400">
+                <p class="text-red-300 font-semibold text-sm mb-2">✅ Yes → Early test</p>
+                <p class="text-xs text-slate-300">ตรวจเร็วที่สุด → ถ้าปกติ ตรวจซ้ำ 24-28 wk</p>
+              </div>
+              <div class="glass-lite rounded-lg p-4 border-l-4 border-emerald-400">
+                <p class="text-emerald-300 font-semibold text-sm mb-2">❌ No → Universal screen</p>
+                <p class="text-xs text-slate-300">ตรวจทุกราย @ 24-28 wk</p>
+              </div>
+            </div>
+            <!-- Test Methods -->
+            <div class="glass-lite rounded-xl p-4">
+              <h4 class="font-semibold text-white text-sm mb-3">วิธีตรวจ (เลือก 1 จาก 2)</h4>
+              <div class="grid md:grid-cols-2 gap-3 text-xs">
+                <div class="glass-dark rounded-lg p-3">
+                  <p class="font-semibold accent-pink mb-2">🔄 2-Step Method</p>
+                  <ol class="space-y-1 text-slate-300 list-decimal list-inside">
+                    <li>50g GCT (non-fasting): ผิดปกติถ้า 1h ≥ 140 mg/dL</li>
+                    <li>ถ้า GCT abnormal → 100g OGTT</li>
+                    <li>FBS&lt;95, 1h&lt;180, 2h&lt;155, 3h&lt;140</li>
+                    <li class="text-amber-300">วินิจฉัยถ้าผิด ≥ 2 ค่า</li>
+                  </ol>
+                </div>
+                <div class="glass-dark rounded-lg p-3">
+                  <p class="font-semibold accent-violet mb-2">⚡ 1-Step Method</p>
+                  <ol class="space-y-1 text-slate-300 list-decimal list-inside">
+                    <li>75g OGTT (fasting)</li>
+                    <li>FBS&lt;92, 1h&lt;180, 2h&lt;153 mg/dL</li>
+                    <li class="text-amber-300">วินิจฉัยถ้าผิด ≥ 1 ค่า</li>
+                  </ol>
+                  <p class="text-[10px] text-slate-400 mt-2">หรือ 100g OGTT - FBS&lt;95, 1h&lt;180, 2h&lt;155, 3h&lt;140 (ผิด ≥ 2 ค่า)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aspirin Indication Calculator -->
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">💊 Aspirin Indication Quick Check</h3>
+          <p class="text-xs text-slate-400 mb-4">เลือกความเสี่ยงทุกข้อที่ตรงกับผู้ป่วย เพื่อประเมินว่าควรเริ่ม Aspirin 150 mg หรือไม่</p>
+          <div id="asaCheck" class="grid md:grid-cols-2 gap-2 mb-4"></div>
+          <div id="asaResult" class="glass-lite rounded-xl p-4 text-center text-sm hidden"></div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: HTN ========== -->
+      <section id="htn" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-red-400 to-pink-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">💢 การจัดการความดันโลหิตสูงในสตรีตั้งครรภ์</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">RTCOG CPG OB 63-021: Preeclampsia · Eclampsia · HELLP · Chronic HTN</p>
+        </div>
+
+        <!-- BP Definitions -->
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+          <div class="glass rounded-2xl p-5">
+            <h4 class="font-display font-bold text-white mb-3">📏 นิยามความดันโลหิตสูง</h4>
+            <div class="space-y-2 text-sm">
+              <div class="glass-lite rounded p-3 flex justify-between items-center">
+                <span class="text-slate-300">HTN</span>
+                <span class="font-mono badge-warning px-2 py-0.5 rounded">≥ 140/90 mmHg ×2 (4h apart)</span>
+              </div>
+              <div class="glass-lite rounded p-3 flex justify-between items-center">
+                <span class="text-slate-300">Severe HTN</span>
+                <span class="font-mono badge-severe px-2 py-0.5 rounded">≥ 160/110 mmHg</span>
+              </div>
+              <div class="glass-lite rounded p-3 flex justify-between items-center">
+                <span class="text-slate-300">Proteinuria</span>
+                <span class="font-mono badge-info px-2 py-0.5 rounded">≥ 300 mg/24h</span>
+              </div>
+              <div class="glass-lite rounded p-3 flex justify-between items-center">
+                <span class="text-slate-300">P/Cr Ratio</span>
+                <span class="font-mono badge-info px-2 py-0.5 rounded">≥ 0.3 mg/dL</span>
+              </div>
+              <div class="glass-lite rounded p-3 flex justify-between items-center">
+                <span class="text-slate-300">Dipstick (qualitative)</span>
+                <span class="font-mono badge-info px-2 py-0.5 rounded">≥ 2+</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-5">
+            <h4 class="font-display font-bold text-white mb-3">⚡ Severe Features</h4>
+            <ul class="space-y-1 text-xs text-slate-300">
+              <li>• BP ≥ 160/110 mmHg ×2 (ห่าง 4h)</li>
+              <li>• Platelet &lt; 100,000/mm³</li>
+              <li>• AST/ALT ≥ 2× ULN หรือ RUQ pain</li>
+              <li>• Creatinine &gt; 1.1 mg/dL หรือ ↑ 2 เท่า</li>
+              <li>• Pulmonary edema</li>
+              <li>• ปวดศีรษะใหม่ ไม่ตอบสนองยา</li>
+              <li>• Visual disturbance</li>
+            </ul>
+            <div class="mt-3 pt-3 border-t border-white/10">
+              <p class="text-xs text-amber-300">📍 HELLP: LDH ≥ 600 + AST/ALT ↑2× + Plt &lt; 100K</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- HTN Decision Workflow -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🌳 Decision Tree: ความดันสูงขณะตั้งครรภ์</h3>
+
+          <!-- Top: Diagnosis -->
+          <div class="glass-lite rounded-xl p-4 text-center mb-4">
+            <p class="font-semibold text-white">BP ≥ 140/90 mmHg @ GA &gt; 20 wk</p>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4">
+            <!-- Branch 1: GHT/PE without severe -->
+            <div class="glass-lite rounded-xl p-4 border-l-4 border-amber-400">
+              <h4 class="font-semibold text-amber-300 mb-2 text-sm">🟡 PE / GHT without severe features</h4>
+              <ul class="space-y-1 text-xs text-slate-300">
+                <li>• ประเมิน mom + fetus ครั้งแรก</li>
+                <li>• Lab: CBC, Cr, LDH, AST, ALT, proteinuria</li>
+                <li>• USG growth + AFI + NST</li>
+              </ul>
+              <div class="mt-3 pt-3 border-t border-amber-400/20 space-y-2 text-xs">
+                <div><strong class="text-amber-300">GA ≥ 37/0:</strong> <span class="text-slate-300">ให้คลอด</span></div>
+                <div><strong class="text-amber-300">GA &lt; 37/0:</strong> <span class="text-slate-300">Expectant: BP 2×/wk, Lab/wk, USG/AFI/NST 1-2×/wk, ไม่ต้อง MgSO4</span></div>
+              </div>
+            </div>
+
+            <!-- Branch 2: PE with severe -->
+            <div class="glass-lite rounded-xl p-4 border-l-4 border-red-400">
+              <h4 class="font-semibold text-red-300 mb-2 text-sm">🔴 PE with severe features</h4>
+              <ul class="space-y-1 text-xs text-slate-300">
+                <li>• Admit ICU/ MFM</li>
+                <li>• MgSO4 prophylaxis (4-6g IV loading + 1-2g/h)</li>
+                <li>• ลด BP ถ้า ≥ 160/110</li>
+                <li>• คาสายสวน · I/O ทุก 4h · vital ทุก 1h</li>
+              </ul>
+              <div class="mt-3 pt-3 border-t border-red-400/20 space-y-2 text-xs">
+                <div><strong class="text-red-300">GA ≥ 34/0:</strong> <span class="text-slate-300">ให้คลอดหลัง stabilize</span></div>
+                <div><strong class="text-red-300">GA &lt; 34/0:</strong> <span class="text-slate-300">Steroid + expectant ในที่ที่พร้อม intensive care · หยุด MgSO4 @ 48h</span></div>
+              </div>
+            </div>
+
+            <!-- Branch 3: Eclampsia -->
+            <div class="glass-lite rounded-xl p-4 border-l-4 border-rose-500">
+              <h4 class="font-semibold text-rose-300 mb-2 text-sm">⚡ Eclampsia / HELLP</h4>
+              <ul class="space-y-1 text-xs text-slate-300">
+                <li>• ABCs · O2 · ป้องกันสำลัก · นอนตะแคง</li>
+                <li>• MgSO4 หยุดชัก + ป้องกันชักซ้ำ</li>
+                <li>• ให้ต่อ 24h หลังคลอดหรือชักครั้งสุดท้าย</li>
+                <li>• ลด BP &lt; 160/110</li>
+              </ul>
+              <div class="mt-3 pt-3 border-t border-rose-400/20 text-xs">
+                <strong class="text-rose-300">ให้คลอด</strong> <span class="text-slate-300">หลัง stabilize (ไม่ต้องผ่าตัดเสมอ พิจารณาตามอายุครรภ์/cervix/ส่วนนำ)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MgSO4 Protocol -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">💊 MgSO4 Protocol</h3>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="glass-lite rounded-xl p-4">
+              <h4 class="font-semibold text-pink-300 mb-2">🩺 IV Regimen</h4>
+              <p class="text-xs text-slate-300 mb-2"><strong>Initial:</strong> 10% MgSO4 4-6g IV ช้าๆ ≤ 1 g/นาที (หรือผสมใน NSS 100ml ให้ 15-20 นาที)</p>
+              <p class="text-xs text-slate-300"><strong>Maintenance:</strong> 50% MgSO4 20g + 5%D/W 500ml IV 1-2 g/h (ใช้ infusion pump)</p>
+            </div>
+            <div class="glass-lite rounded-xl p-4">
+              <h4 class="font-semibold text-violet-300 mb-2">💉 IM Regimen (รอส่งต่อ)</h4>
+              <p class="text-xs text-slate-300 mb-2"><strong>Initial:</strong> 10% MgSO4 4g IV ช้าๆ + 50% MgSO4 10g IM (5g สะโพกซ้าย + 5g ขวา ผสม xylocaine)</p>
+              <p class="text-xs text-slate-300"><strong>Maintenance:</strong> 50% MgSO4 5g IM ทุก 4h</p>
+            </div>
+          </div>
+
+          <!-- Mg Levels -->
+          <div class="mt-4 grid md:grid-cols-4 gap-2">
+            <div class="glass-dark rounded p-3 text-center text-xs border border-emerald-400/30">
+              <p class="text-emerald-300 font-semibold">Therapeutic</p>
+              <p class="font-mono text-white mt-1">4-7 mEq/L</p>
+              <p class="text-slate-400">5-9 mg/dL</p>
+            </div>
+            <div class="glass-dark rounded p-3 text-center text-xs border border-amber-400/30">
+              <p class="text-amber-300 font-semibold">Loss reflex</p>
+              <p class="font-mono text-white mt-1">&gt; 7 mEq/L</p>
+              <p class="text-slate-400">&gt; 9 mg/dL</p>
+            </div>
+            <div class="glass-dark rounded p-3 text-center text-xs border border-orange-400/30">
+              <p class="text-orange-300 font-semibold">Resp paralysis</p>
+              <p class="font-mono text-white mt-1">&gt; 10 mEq/L</p>
+              <p class="text-slate-400">&gt; 12 mg/dL</p>
+            </div>
+            <div class="glass-dark rounded p-3 text-center text-xs border border-red-400/30">
+              <p class="text-red-300 font-semibold">Cardiac arrest</p>
+              <p class="font-mono text-white mt-1">&gt; 25 mEq/L</p>
+              <p class="text-slate-400">&gt; 30 mg/dL</p>
+            </div>
+          </div>
+
+          <!-- Antidote -->
+          <div class="mt-4 glass-lite rounded-xl p-4 border-l-4 border-red-500">
+            <p class="text-sm font-semibold text-red-300 mb-1">⚠️ Mg Toxicity Antidote</p>
+            <p class="text-xs text-slate-300">10% Calcium gluconate 10 ml IV ช้ากว่า 3 นาที</p>
+            <p class="text-xs text-slate-400 mt-2">📋 ตรวจ patellar reflex · urine output ≥ 25 ml/h · respiration ≥ 14/min ทุก 1 ชม.</p>
+          </div>
+        </div>
+
+        <!-- Antihypertensives -->
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">💉 Acute BP Control (BP ≥ 160/110)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-white/10">
+                  <th class="text-left py-2 px-2 text-pink-300">ยา</th>
+                  <th class="text-left py-2 px-2 text-pink-300">ขนาดเริ่มต้น</th>
+                  <th class="text-left py-2 px-2 text-pink-300">วิธีให้</th>
+                  <th class="text-left py-2 px-2 text-pink-300">หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody class="text-xs text-slate-300">
+                <tr class="border-b border-white/5"><td class="py-2 px-2 font-mono accent-pink">Hydralazine</td><td class="py-2 px-2 font-mono">5-10 mg</td><td class="py-2 px-2">IV ช้าใน 2 min</td><td class="py-2 px-2">ซ้ำ 10 mg ใน 20 min หากความดันยังสูง</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2 font-mono accent-violet">Labetalol</td><td class="py-2 px-2 font-mono">20 mg</td><td class="py-2 px-2">IV ช้าใน 2 min</td><td class="py-2 px-2">เพิ่ม 40 → 80 mg ห้ามใน หอบ, HF, AVB ≥ 1°</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2 font-mono accent-teal">Nifedipine IR</td><td class="py-2 px-2 font-mono">10 mg PO</td><td class="py-2 px-2">รับประทาน ห้ามอม/เจาะ</td><td class="py-2 px-2">เพิ่ม 20 mg ทุก 20 min · ระวังใช้ร่วม MgSO4</td></tr>
+                <tr><td class="py-2 px-2 font-mono accent-amber">Nicardipine</td><td class="py-2 px-2 font-mono">2.5-5 mg/h</td><td class="py-2 px-2">IV infusion pump</td><td class="py-2 px-2">Second line · titrate ทุก 15 min · max 15 mg/h</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Maintenance -->
+          <div class="mt-6 grid md:grid-cols-4 gap-3">
+            <div class="glass-lite rounded-lg p-3 text-xs">
+              <p class="font-semibold accent-pink mb-1">Labetalol PO</p>
+              <p class="text-slate-300">200-2,400 mg/d แบ่ง 2-3 ครั้ง</p>
+            </div>
+            <div class="glass-lite rounded-lg p-3 text-xs">
+              <p class="font-semibold accent-violet mb-1">Nifedipine ER</p>
+              <p class="text-slate-300">30-120 mg/d รับประทาน</p>
+            </div>
+            <div class="glass-lite rounded-lg p-3 text-xs">
+              <p class="font-semibold accent-teal mb-1">Methyldopa</p>
+              <p class="text-slate-300">500-3,000 mg/d แบ่ง 2-4 ครั้ง</p>
+            </div>
+            <div class="glass-lite rounded-lg p-3 text-xs">
+              <p class="font-semibold accent-amber mb-1">HCTZ (2nd-3rd line)</p>
+              <p class="text-slate-300">12.5-50 mg/d</p>
+            </div>
+          </div>
+          <p class="text-xs text-red-300 mt-4">🚫 ห้ามใช้: ACEI, ARB, atenolol ในขณะตั้งครรภ์ · หลังคลอดให้เลือกยาที่ขับน้ำนมต่ำ (extended-release nifedipine, propranolol, labetalol, captopril)</p>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: FETAL ========== -->
+      <section id="fetal" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-teal-400 to-emerald-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">👶 การประเมินสุขภาพทารกในครรภ์</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">RTCOG CPG OB 64-026 · FMC · NST · CST · BPP · Modified BPP · UA Doppler</p>
+        </div>
+
+        <!-- Methods Cards -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <!-- FMC -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-white">👣 FMC (นับลูกดิ้น)</h4>
+              <span class="badge-success px-2 py-0.5 rounded text-[10px]">ทุกราย</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">เริ่มที่ GA 28 wk ทุกสตรีตั้งครรภ์</p>
+            <div class="space-y-2 text-xs">
+              <div class="glass-dark rounded p-2"><strong>Cardiff:</strong> 10 ครั้ง ใน 12 ชม. (09:00-21:00)</div>
+              <div class="glass-dark rounded p-2"><strong>Sadovsky:</strong> 30-60 นาที × 2-3 ครั้ง/วัน</div>
+              <div class="glass-dark rounded p-2"><strong>Moore (10×2h):</strong> นับจนครบ 10 ครั้ง · ผิดปกติถ้า &lt; 10 ใน 2h</div>
+              <div class="glass-dark rounded p-2 border-l-2 border-amber-400">⚠️ ถ้าน้อย → ตรวจต่อด้วย NST/BPP</div>
+            </div>
+          </div>
+
+          <!-- NST -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-white">📈 NST</h4>
+              <span class="badge-info px-2 py-0.5 rounded text-[10px]">เริ่ม 32 wk</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">เริ่มเร็วกว่าได้ในรายเสี่ยงสูง</p>
+            <div class="space-y-2 text-xs">
+              <div class="glass-dark rounded p-2 border-l-2 border-emerald-400">
+                <strong class="text-emerald-300">Reactive (ปกติ):</strong> ↑HR ≥ 2 ครั้งใน 20 นาที
+                <br/>≥15 bpm × ≥15 sec (≥32wk)
+                <br/>≥10 bpm × ≥10 sec (&lt;32wk)
+              </div>
+              <div class="glass-dark rounded p-2 border-l-2 border-red-400">
+                <strong class="text-red-300">Non-reactive:</strong> ไม่ถึงเกณฑ์ใน 40 นาที → ตรวจ BPP / CST ต่อ
+              </div>
+              <p class="text-[11px] text-slate-400">📊 ปกติ → 99.8% safe · stillbirth 1.9/1,000</p>
+            </div>
+          </div>
+
+          <!-- BPP -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-white">🎯 BPP (Manning)</h4>
+              <span class="badge-info px-2 py-0.5 rounded text-[10px]">5×2 = 10</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">USG 30 นาที + NST</p>
+            <ul class="space-y-1 text-xs text-slate-300">
+              <li>✓ Fetal breathing (≥30 sec)</li>
+              <li>✓ Fetal movement (≥3)</li>
+              <li>✓ Fetal tone (เหยียด-งอ)</li>
+              <li>✓ AFV (DVP &gt; 2 cm)</li>
+              <li>✓ Reactive NST</li>
+            </ul>
+            <div class="mt-2 grid grid-cols-3 gap-1 text-[10px]">
+              <div class="badge-success py-1 rounded text-center">10/10 ปกติ</div>
+              <div class="badge-warning py-1 rounded text-center">6/10 สงสัย</div>
+              <div class="badge-severe py-1 rounded text-center">≤4/10 ให้คลอด</div>
+            </div>
+          </div>
+
+          <!-- CST -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-white">🔁 CST</h4>
+              <span class="badge-warning px-2 py-0.5 rounded text-[10px]">PRN</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">ทดสอบการทำงานของรก ต้องมี ≥3 contractions/10 min × 40 sec</p>
+            <ul class="space-y-1 text-xs text-slate-300">
+              <li>• Negative: ไม่มี late deceleration</li>
+              <li>• Positive: late decel ≥ 50% ของ contractions</li>
+              <li>• Equivocal: late/significant variable &lt; 50%</li>
+              <li>• Hyperstimulation: contraction บ่อย/นาน</li>
+            </ul>
+            <p class="text-[11px] text-red-300 mt-2">🚫 ห้ามใน placenta previa, classical CS, สถาบันที่ไม่พร้อมผ่าฉุกเฉิน</p>
+          </div>
+
+          <!-- Modified BPP -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-white">⚡ Modified BPP</h4>
+              <span class="badge-success px-2 py-0.5 rounded text-[10px]">เร็ว</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">NST + AFI/DVP เท่านั้น</p>
+            <ul class="space-y-1 text-xs text-slate-300">
+              <li>• <span class="accent-emerald">Reactive NST</span> + DVP &gt; 2 cm = ปกติ</li>
+              <li>• ผิดปกติส่วนใดส่วนหนึ่ง → ทำ CST/BPP ต่อ</li>
+              <li>• ใช้แทน BPP ในเคสไม่ซับซ้อน</li>
+            </ul>
+            <p class="text-[11px] text-emerald-300 mt-2">📊 ปกติ → 99.9% safe · stillbirth 0.8/1,000</p>
+          </div>
+
+          <!-- UA Doppler -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-display font-bold text-white">🌊 UA Doppler</h4>
+              <span class="badge-pink px-2 py-0.5 rounded text-[10px]">FGR</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">เฉพาะ FGR หรือสงสัย placental pathology</p>
+            <ul class="space-y-1 text-xs text-slate-300">
+              <li>• Normal/↑PI: ติดตาม 1-2×/wk</li>
+              <li>• AEDV: 2×/wk หรือ admit</li>
+              <li>• REDV: admit · ให้คลอด ≥ 32wk หลัง steroid</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Decision Flow: Antenatal Surveillance -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🌳 Surveillance Decision Flow</h3>
+          <div class="space-y-3">
+            <div class="glass-lite rounded-xl p-3 text-center font-semibold">มีข้อบ่งชี้ของการตรวจ</div>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div class="glass-lite rounded-xl p-4">
+                <h5 class="text-pink-300 font-semibold text-sm mb-2">📈 NST (32 wk)</h5>
+                <ul class="text-xs space-y-1 text-slate-300">
+                  <li>✅ Reactive → NST ทุกสัปดาห์</li>
+                  <li>❌ Non-reactive → BPP / CST / UA Doppler</li>
+                </ul>
+              </div>
+              <div class="glass-lite rounded-xl p-4">
+                <h5 class="text-violet-300 font-semibold text-sm mb-2">⚡ Modified BPP</h5>
+                <ul class="text-xs space-y-1 text-slate-300">
+                  <li>✅ Normal → ทำซ้ำทุกสัปดาห์</li>
+                  <li>❌ Abnormal → BPP เต็ม</li>
+                </ul>
+              </div>
+              <div class="glass-lite rounded-xl p-4">
+                <h5 class="text-teal-300 font-semibold text-sm mb-2">🎯 BPP</h5>
+                <ul class="text-xs space-y-1 text-slate-300">
+                  <li>10/10 หรือ 8/10 น้ำคร่ำปกติ → ติดตามตามข้อบ่งชี้</li>
+                  <li>8/10 น้ำคร่ำน้อย หรือ 6/10 → ตามอายุครรภ์</li>
+                  <li>≤ 4/10 → ให้คลอด</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indications Table -->
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">📋 ตารางข้อบ่งชี้ + อายุครรภ์ที่เริ่มตรวจ</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-white/10">
+                  <th class="text-left py-2 px-2 text-pink-300">ข้อบ่งชี้</th>
+                  <th class="text-left py-2 px-2 text-pink-300">เริ่มตรวจ</th>
+                  <th class="text-left py-2 px-2 text-pink-300">ความถี่</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-300">
+                <tr class="border-b border-white/5"><td class="py-2 px-2">FGR + UA Doppler ปกติ</td><td class="py-2 px-2 font-mono">เมื่อวินิจฉัย</td><td class="py-2 px-2">1-2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">FGR + AEDV / น้ำคร่ำน้อย / PE</td><td class="py-2 px-2 font-mono">เมื่อวินิจฉัย</td><td class="py-2 px-2">2 ครั้ง/สัปดาห์ หรือ admit</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">FGR + REDV</td><td class="py-2 px-2 font-mono">เมื่อวินิจฉัย</td><td class="py-2 px-2">Admit</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">PE without severe</td><td class="py-2 px-2 font-mono">เมื่อวินิจฉัย</td><td class="py-2 px-2">2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">PE with severe</td><td class="py-2 px-2 font-mono">เมื่อวินิจฉัย</td><td class="py-2 px-2">1 ครั้ง/วัน</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">DM (control ดี, ไม่มีภาวะแทรก)</td><td class="py-2 px-2 font-mono">32/0 wk</td><td class="py-2 px-2">1-2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">DM (control ไม่ดี)</td><td class="py-2 px-2 font-mono">32/0 wk</td><td class="py-2 px-2">2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">Chronic HTN (control ได้)</td><td class="py-2 px-2 font-mono">32/0 wk</td><td class="py-2 px-2">1 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">SLE (ไม่มีภาวะแทรก)</td><td class="py-2 px-2 font-mono">32/0 wk</td><td class="py-2 px-2">1 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">APS</td><td class="py-2 px-2 font-mono">32/0 wk</td><td class="py-2 px-2">2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">โรคไต (Cr &gt; 1.4)</td><td class="py-2 px-2 font-mono">32/0 wk</td><td class="py-2 px-2">1-2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">BMI 35-39.9</td><td class="py-2 px-2 font-mono">37/0 wk</td><td class="py-2 px-2">1 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">BMI ≥ 40</td><td class="py-2 px-2 font-mono">34/0 wk</td><td class="py-2 px-2">1 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">เคยทารกเสียชีวิตใน utero</td><td class="py-2 px-2 font-mono">32 wk หรือ 1-2 wk ก่อน GA ที่ stillbirth</td><td class="py-2 px-2">1-2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">Cholestasis</td><td class="py-2 px-2 font-mono">เมื่อวินิจฉัย</td><td class="py-2 px-2">1-2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">≥ 41 สัปดาห์</td><td class="py-2 px-2 font-mono">41/0 wk</td><td class="py-2 px-2">1-2 ครั้ง/สัปดาห์</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">น้ำคร่ำน้อย/มาก</td><td class="py-2 px-2 font-mono">เมื่อวินิจฉัย</td><td class="py-2 px-2">1-2 ครั้ง/สัปดาห์</td></tr>
+                <tr><td class="py-2 px-2">ลูกดิ้นน้อย</td><td class="py-2 px-2 font-mono">เมื่อรู้สึก</td><td class="py-2 px-2">ตรวจครั้งเดียว ซ้ำถ้ายังน้อย</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: VACCINE ========== -->
+      <section id="vaccine" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-emerald-400 to-cyan-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">💉 วัคซีนและเวชภัณฑ์</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">การสร้างเสริมภูมิคุ้มกัน · ธาตุเหล็ก · กรดโฟลิก · แคลเซียม · ไอโอดีน</p>
+        </div>
+
+        <!-- Vaccines -->
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+          <!-- Influenza -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center">🦠</div>
+              <div>
+                <h4 class="font-display font-bold text-white">Influenza</h4>
+                <p class="text-[10px] text-slate-400">Inactivated / Recombinant</p>
+              </div>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1">
+              <li>• ฉีดได้ทุกไตรมาส</li>
+              <li>• ลดป่วย flu + ผ่านรกป้องกันทารก</li>
+              <li>• ลด pneumonia/admission ในเดือนแรกของทารก</li>
+              <li class="text-red-300">🚫 ห้าม Live-attenuated influenza</li>
+            </ul>
+          </div>
+          <!-- Tdap -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center">⚔️</div>
+              <div>
+                <h4 class="font-display font-bold text-white">Tdap</h4>
+                <p class="text-[10px] text-slate-400">Tetanus + Diphtheria + Pertussis</p>
+              </div>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1">
+              <li>• ฉีด 27-36 wk ทุกครรภ์</li>
+              <li>• ป้องกัน pertussis ในทารกแรกเกิด</li>
+              <li>• หรือฉีด aP เดี่ยวถ้ามีภูมิ T+D แล้ว</li>
+              <li class="text-amber-300">📋 ดูตารางวัคซีนตามประวัติด้านล่าง</li>
+            </ul>
+          </div>
+          <!-- COVID -->
+          <div class="glass rounded-2xl p-5 node">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center">🛡️</div>
+              <div>
+                <h4 class="font-display font-bold text-white">COVID-19</h4>
+                <p class="text-[10px] text-slate-400">CPG OB 63-022</p>
+              </div>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1">
+              <li>• ฉีดได้ทุกอายุครรภ์</li>
+              <li>• ฉีดร่วมกับวัคซีนอื่นได้</li>
+              <li>• Booster ตามคำแนะนำคนทั่วไป</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tdap Schedule -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">📋 ตารางวัคซีนบาดทะยัก</h3>
+
+          <h4 class="text-sm font-semibold text-pink-300 mb-2">ฝากครรภ์ก่อน 24 สัปดาห์</h4>
+          <div class="overflow-x-auto mb-4">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-white/10">
+                  <th class="text-left py-2 px-2 text-pink-300">ประวัติ</th>
+                  <th class="text-left py-2 px-2 text-pink-300">20-24 wk</th>
+                  <th class="text-left py-2 px-2 text-pink-300">27-36 wk</th>
+                  <th class="text-left py-2 px-2 text-pink-300">หลังคลอด</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-300">
+                <tr class="border-b border-white/5"><td class="py-2 px-2">ครบ 3 เข็ม / เข็มสุดท้าย &lt; 10 ปี</td><td class="py-2 px-2">—</td><td class="py-2 px-2 accent-emerald">aP (Tdap)</td><td class="py-2 px-2">—</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">ครบ 3 เข็ม / เข็มสุดท้าย &gt; 10 ปี</td><td class="py-2 px-2 accent-violet">dT</td><td class="py-2 px-2 accent-emerald">Tdap*</td><td class="py-2 px-2 accent-amber">aP*</td></tr>
+                <tr><td class="py-2 px-2">ไม่มี/ไม่ทราบประวัติ</td><td class="py-2 px-2 accent-violet">dT</td><td class="py-2 px-2 accent-emerald">Tdap**</td><td class="py-2 px-2 accent-amber">dT**</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="text-sm font-semibold text-pink-300 mb-2">ฝากครรภ์หลัง 24 สัปดาห์</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-white/10">
+                  <th class="text-left py-2 px-2 text-pink-300">ประวัติ</th>
+                  <th class="text-left py-2 px-2 text-pink-300">27-36 wk</th>
+                  <th class="text-left py-2 px-2 text-pink-300">T3 → หลังคลอด</th>
+                </tr>
+              </thead>
+              <tbody class="text-slate-300">
+                <tr class="border-b border-white/5"><td class="py-2 px-2">ครบ 3 เข็ม / เข็มสุดท้าย &lt; 10 ปี</td><td class="py-2 px-2 accent-emerald">aP (Tdap)</td><td class="py-2 px-2">—</td></tr>
+                <tr class="border-b border-white/5"><td class="py-2 px-2">ครบ 3 เข็ม / เข็มสุดท้าย &gt; 10 ปี</td><td class="py-2 px-2 accent-emerald">Tdap</td><td class="py-2 px-2 accent-amber">dT 1 เข็ม*</td></tr>
+                <tr><td class="py-2 px-2">ไม่มี/ไม่ทราบประวัติ</td><td class="py-2 px-2 accent-emerald">Tdap</td><td class="py-2 px-2 accent-amber">dT 2 เข็ม**</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-2">* เข็ม 2 ห่างเข็มแรก 4-8 wk · ** เข็ม 2 และ 3 ห่างเข็มแรก 4-8 wk และ 6-12 เดือน</p>
+        </div>
+
+        <!-- Contraindicated -->
+        <div class="glass rounded-2xl p-6 mb-6 border border-red-400/20">
+          <h3 class="font-display text-xl font-bold text-red-300 mb-3">🚫 Live / Live-attenuated Vaccines ห้ามในขณะตั้งครรภ์</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-slate-300">
+            <div class="glass-lite rounded p-2">• MMR</div>
+            <div class="glass-lite rounded p-2">• Varicella (สุกใส)</div>
+            <div class="glass-lite rounded p-2">• BCG</div>
+            <div class="glass-lite rounded p-2">• Herpes zoster</div>
+            <div class="glass-lite rounded p-2">• Live-att Influenza</div>
+            <div class="glass-lite rounded p-2">• Oral live polio</div>
+            <div class="glass-lite rounded p-2">• Oral live typhoid</div>
+            <div class="glass-lite rounded p-2">• Vaccinia</div>
+            <div class="glass-lite rounded p-2">• Yellow fever (ยกเว้นเสี่ยงสูง)</div>
+            <div class="glass-lite rounded p-2 col-span-2 md:col-span-3">• HPV (non-live แต่ข้อมูลจำกัด)</div>
+          </div>
+        </div>
+
+        <!-- Supplements -->
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🍃 เกลือแร่และวิตามิน</h3>
+          <div class="grid md:grid-cols-2 gap-4">
+            <!-- Iron -->
+            <div class="glass-lite rounded-xl p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xl">🩸</span>
+                <h4 class="font-semibold text-pink-300">ธาตุเหล็ก (Iron)</h4>
+              </div>
+              <ul class="text-xs text-slate-300 space-y-1">
+                <li>• ปกติ: <span class="font-mono accent-pink">≥ 30 mg/d</span> elemental Fe</li>
+                <li>• อ้วน, แฝด, Hb ต่ำ, ฝากช้า: <span class="font-mono accent-pink">60-100 mg/d</span></li>
+                <li>• ดูดซึมดีขึ้นกับ vit C</li>
+                <li>• ลดการดูดซึม: ชา/กาแฟ/นม/Ca</li>
+                <li class="text-red-300">🚫 ห้ามใน iron overload (β-thal major, β-thal/HbE, HbH)</li>
+              </ul>
+            </div>
+            <!-- Folic -->
+            <div class="glass-lite rounded-xl p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xl">🌿</span>
+                <h4 class="font-semibold text-violet-300">กรดโฟลิก (Folic acid)</h4>
+              </div>
+              <ul class="text-xs text-slate-300 space-y-1">
+                <li>• ปกติ: <span class="font-mono accent-violet">0.4 mg/d</span> ก่อนตั้งครรภ์</li>
+                <li>• เคยมีบุตร NTD: <span class="font-mono accent-violet">4 mg/d</span> ก่อนตั้งครรภ์ 1 เดือน → ตลอด T1</li>
+                <li>• ให้เดี่ยว ไม่ใช่ในรูปวิตามินรวม (ป้องกัน fat-soluble vit เกิน)</li>
+                <li>• เสริมในรายอาเจียนต่อเนื่อง, hemolytic anemia, ครรภ์แฝด</li>
+              </ul>
+            </div>
+            <!-- Calcium -->
+            <div class="glass-lite rounded-xl p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xl">🥛</span>
+                <h4 class="font-semibold text-teal-300">แคลเซียม (Calcium)</h4>
+              </div>
+              <ul class="text-xs text-slate-300 space-y-1">
+                <li>• ผู้ใหญ่: <span class="font-mono accent-teal">1,000 mg/d</span></li>
+                <li>• อายุ &lt; 18 ปี: <span class="font-mono accent-teal">1,300 mg/d</span></li>
+                <li>• ตลอดการตั้งครรภ์ ต้องการรวม 30 g</li>
+                <li>• ถ้าได้รับ &lt; 800 mg/d → เสริม ≥ 1 g/d ลด PE</li>
+              </ul>
+            </div>
+            <!-- Iodine -->
+            <div class="glass-lite rounded-xl p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xl">🌊</span>
+                <h4 class="font-semibold text-sky-300">ไอโอดีน (Iodine)</h4>
+              </div>
+              <ul class="text-xs text-slate-300 space-y-1">
+                <li>• <span class="font-mono accent-sky">220 mcg/d</span></li>
+                <li>• ป้องกัน cretinism ในทารก</li>
+              </ul>
+              <div class="mt-3 pt-3 border-t border-white/10">
+                <h5 class="font-semibold text-amber-300 text-xs mb-1">⚠️ Vitamin A &gt; 10,000 IU/d</h5>
+                <p class="text-[10px] text-slate-400">เสี่ยง congenital malformations</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aspirin Highlight -->
+          <div class="mt-4 glass-lite rounded-xl p-4 border-2 border-pink-400/30 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-pink-500/20 rounded-full blur-2xl"></div>
+            <div class="relative">
+              <h4 class="font-display font-bold text-pink-300 mb-2 flex items-center gap-2">
+                💊 Aspirin Prophylaxis (FIGO 2019)
+              </h4>
+              <div class="grid md:grid-cols-3 gap-3 text-xs">
+                <div class="glass-dark rounded p-3">
+                  <p class="font-semibold text-white mb-1">ขนาด</p>
+                  <p class="text-slate-300 font-mono">150 mg/วัน ก่อนนอน</p>
+                  <p class="text-slate-400 mt-1">(81 mg × 2 เม็ด หรือ 300 mg ครึ่งเม็ด)</p>
+                  <p class="text-amber-300 mt-1">น้ำหนัก &lt; 40 kg → 100 mg/d</p>
+                </div>
+                <div class="glass-dark rounded p-3">
+                  <p class="font-semibold text-white mb-1">ระยะเวลา</p>
+                  <p class="text-slate-300 font-mono">11+0 - 14+6 wk → 36 wk</p>
+                  <p class="text-slate-400 mt-1">หรือจนคลอด/เกิด PE</p>
+                </div>
+                <div class="glass-dark rounded p-3">
+                  <p class="font-semibold text-white mb-1">ประสิทธิภาพ</p>
+                  <p class="text-slate-300">ASPRE trial: ลด preterm PE 62%</p>
+                  <p class="text-amber-300 mt-1">ต้องกินสม่ำเสมอ ≥ 90%</p>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-3">🚫 ไม่ลด PE ใน chronic HTN · เริ่มหลัง 16 wk หรือ &lt; 100 mg/d ไม่ป้องกัน preterm/term PE</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: REFERRAL ========== -->
+      <section id="referral" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-orange-400 to-red-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">🚑 ส่งต่อเวชศาสตร์มารดาและทารกในครรภ์ (MFM)</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">โรคและภาวะที่ควรปรึกษา MFM Specialist</p>
+        </div>
+
+        <!-- Medical Conditions -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🏥 โรคทางอายุรกรรม</h3>
+          <div class="grid md:grid-cols-2 gap-2 text-xs">
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>โรคหัวใจรุนแรงปานกลาง-มาก</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>DM ควบคุมไม่ได้ / มี end-organ damage</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>ความผิดปกติทางพันธุกรรมในครอบครัว/ตัวเอง</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>Hemoglobinopathy</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>Chronic HTN ควบคุมไม่ได้ / มีโรคไต/หัวใจ</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>Renal insufficiency + proteinuria &gt; 500 mg/24h, Cr &gt; 1.5</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>Severe restrictive/obstructive lung disease, severe asthma</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>เคย PE / DVT</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>Severe systemic disease / Autoimmune (SLE, APS)</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>Bariatric surgery</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>โรคลมชัก ควบคุมไม่ดี / ใช้ยา &gt; 1 ชนิด</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-pink">▸</span><span>มะเร็ง โดยเฉพาะต้องรักษาขณะตั้งครรภ์</span></div>
+          </div>
+        </div>
+
+        <!-- Obstetric Conditions -->
+        <div class="glass rounded-2xl p-6 mb-6">
+          <h3 class="font-display text-xl font-bold text-white mb-4">🤰 ภาวะทางสูติกรรม</h3>
+          <div class="grid md:grid-cols-2 gap-2 text-xs">
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-violet">▸</span><span>Alloimmunization CDE (Rh) หรือหมู่อื่น (ยกเว้น ABO, Lewis)</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-violet">▸</span><span>ทารกครรภ์ก่อน/ปัจจุบัน พิการหรือ chromosomal abn.</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-violet">▸</span><span>ต้องการ prenatal diagnosis / fetal therapy</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-violet">▸</span><span>ได้รับ teratogens ช่วงปฏิสนธิ/T1</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-violet">▸</span><span>ติดเชื้อ/สัมผัสเสี่ยง congenital infection</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-violet">▸</span><span>ครรภ์แฝด</span></div>
+            <div class="glass-lite rounded-lg p-3 flex items-start gap-2"><span class="accent-violet">▸</span><span>น้ำคร่ำมาก/น้อยผิดปกติ</span></div>
+          </div>
+        </div>
+
+        <!-- Pre-referral Checklist for Severe PE/Eclampsia -->
+        <div class="glass rounded-2xl p-6 border-2 border-red-500/30">
+          <h3 class="font-display text-xl font-bold text-red-300 mb-2">🚨 Checklist ก่อนส่งต่อ Severe PE / Eclampsia</h3>
+          <p class="text-xs text-slate-400 mb-4">ทำให้ครบทุกข้อก่อนเดินทาง · สรุปประวัติส่งต่อแพทย์ผู้รับ</p>
+          <div class="space-y-3">
+            <div class="glass-lite rounded-lg p-4">
+              <h4 class="text-sm font-semibold text-pink-300 mb-2">1️⃣ ป้องกันการชัก (MgSO4)</h4>
+              <div class="grid md:grid-cols-2 gap-3 text-xs">
+                <div class="glass-dark rounded p-3">
+                  <strong class="text-emerald-300">IV (preferred):</strong>
+                  <p class="text-slate-300 mt-1">Initial: 10% MgSO4 4-6g IV ช้าๆ ≤ 1g/min</p>
+                  <p class="text-slate-300 mt-1">Maintenance: 1-2 g/h ผ่าน infusion pump</p>
+                  <p class="text-amber-300 mt-1">+เตรียม 10% MgSO4 2g สำหรับ bolus หากชักซ้ำ</p>
+                </div>
+                <div class="glass-dark rounded p-3">
+                  <strong class="text-violet-300">IM (rural setting):</strong>
+                  <p class="text-slate-300 mt-1">Initial: 10% MgSO4 4-6g IV + 50% MgSO4 10g IM (5g/ข้าง)</p>
+                  <p class="text-slate-300 mt-1">Maintenance ถ้าเดินทาง &gt; 4h: 50% MgSO4 5g IM ทุก 4h</p>
+                </div>
+              </div>
+            </div>
+            <div class="glass-lite rounded-lg p-4">
+              <h4 class="text-sm font-semibold text-violet-300 mb-2">2️⃣ ลด BP (ถ้า ≥ 160/110)</h4>
+              <p class="text-xs text-slate-300">Hydralazine / Labetalol / Nifedipine IR (รายละเอียดในหน้า HTN)</p>
+            </div>
+            <div class="glass-lite rounded-lg p-4">
+              <h4 class="text-sm font-semibold text-teal-300 mb-2">3️⃣ ให้สารน้ำ</h4>
+              <p class="text-xs text-slate-300">LRS อัตรา ≤ 80 ml/h (ระวัง pulmonary edema)</p>
+            </div>
+            <div class="glass-lite rounded-lg p-4">
+              <h4 class="text-sm font-semibold text-amber-300 mb-2">4️⃣ คาสายสวนปัสสาวะ</h4>
+              <p class="text-xs text-slate-300">บันทึก I/O ทุก 4 ชั่วโมง</p>
+            </div>
+            <div class="glass-lite rounded-lg p-4">
+              <h4 class="text-sm font-semibold text-pink-300 mb-2">5️⃣ สรุปข้อมูล</h4>
+              <p class="text-xs text-slate-300">ประวัติ · ตรวจร่างกาย · สภาวะทารก · Lab · การรักษาที่ให้</p>
+            </div>
+            <div class="glass-lite rounded-lg p-4">
+              <h4 class="text-sm font-semibold text-violet-300 mb-2">6️⃣ เตรียมอุปกรณ์</h4>
+              <p class="text-xs text-slate-300">ETT, ambu bag, Calcium gluconate, ชุดทำคลอด, อุปกรณ์ช่วยชีวิตทารก</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: CALCULATORS ========== -->
+      <section id="calc" class="section">
+        <div class="glass rounded-2xl p-6 mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="w-1 h-8 rounded bg-gradient-to-b from-fuchsia-400 to-pink-500"></span>
+            <h2 class="font-display text-2xl font-bold text-white">🧮 เครื่องมือคำนวณ</h2>
+          </div>
+          <p class="text-sm text-slate-400 ml-4">EDC · GA · BMI · MAP · Bishop · Risk score</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <!-- EDC Calculator -->
+          <div class="glass rounded-2xl p-5">
+            <h4 class="font-display font-bold text-white mb-3 flex items-center gap-2">
+              <span class="text-xl">📅</span> คำนวณ EDC (Naegele's Rule)
+            </h4>
+            <label class="block text-xs text-slate-400 mb-1">LMP (วันแรกของประจำเดือนล่าสุด)</label>
+            <input type="date" id="lmpInput" class="calc-input mb-3" oninput="calcEDC()">
+            <div id="edcResult" class="glass-lite rounded-lg p-3 text-sm hidden">
+              <div class="flex justify-between">
+                <span class="text-slate-400">EDC:</span>
+                <span class="font-mono text-pink-300" id="edcDate"></span>
+              </div>
+              <div class="flex justify-between mt-1">
+                <span class="text-slate-400">GA วันนี้:</span>
+                <span class="font-mono text-emerald-300" id="gaDisplay"></span>
+              </div>
+              <div class="flex justify-between mt-1">
+                <span class="text-slate-400">ไตรมาส:</span>
+                <span class="font-mono text-violet-300" id="trimesterDisplay"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BMI Calculator -->
+          <div class="glass rounded-2xl p-5">
+            <h4 class="font-display font-bold text-white mb-3 flex items-center gap-2">
+              <span class="text-xl">⚖️</span> BMI ก่อนตั้งครรภ์
+            </h4>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">น้ำหนัก (kg)</label>
+                <input type="number" id="weightInput" class="calc-input" oninput="calcBMI()" placeholder="55">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">ส่วนสูง (cm)</label>
+                <input type="number" id="heightInput" class="calc-input" oninput="calcBMI()" placeholder="160">
+              </div>
+            </div>
+            <div id="bmiResult" class="glass-lite rounded-lg p-3 text-sm hidden">
+              <div class="flex justify-between">
+                <span class="text-slate-400">BMI:</span>
+                <span class="font-mono text-pink-300" id="bmiValue"></span>
+              </div>
+              <div class="flex justify-between mt-1">
+                <span class="text-slate-400">หมวด:</span>
+                <span class="font-mono" id="bmiCat"></span>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-400" id="bmiNote"></div>
+            </div>
+          </div>
+
+          <!-- MAP Calculator -->
+          <div class="glass rounded-2xl p-5">
+            <h4 class="font-display font-bold text-white mb-3 flex items-center gap-2">
+              <span class="text-xl">📊</span> MAP (Mean Arterial Pressure)
+            </h4>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">SBP (mmHg)</label>
+                <input type="number" id="sbpInput" class="calc-input" oninput="calcMAP()" placeholder="120">
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">DBP (mmHg)</label>
+                <input type="number" id="dbpInput" class="calc-input" oninput="calcMAP()" placeholder="80">
+              </div>
+            </div>
+            <div id="mapResult" class="glass-lite rounded-lg p-3 text-sm hidden">
+              <div class="flex justify-between">
+                <span class="text-slate-400">MAP:</span>
+                <span class="font-mono text-pink-300" id="mapValue"></span>
+              </div>
+              <div class="flex justify-between mt-1">
+                <span class="text-slate-400">การจัดประเภท:</span>
+                <span class="font-mono" id="mapCat"></span>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-400">สูตร: DBP + (SBP−DBP)/3</div>
+            </div>
+          </div>
+
+          <!-- Bishop Score -->
+          <div class="glass rounded-2xl p-5">
+            <h4 class="font-display font-bold text-white mb-3 flex items-center gap-2">
+              <span class="text-xl">🎯</span> Bishop Score
+            </h4>
+            <div id="bishopForm" class="space-y-2 mb-3"></div>
+            <div id="bishopResult" class="glass-lite rounded-lg p-3 text-sm hidden">
+              <div class="flex justify-between">
+                <span class="text-slate-400">คะแนน:</span>
+                <span class="font-mono text-pink-300" id="bishopValue"></span>
+              </div>
+              <div class="flex justify-between mt-1">
+                <span class="text-slate-400">การประเมิน:</span>
+                <span class="font-mono" id="bishopCat"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aspirin Risk Score -->
+          <div class="glass rounded-2xl p-5 md:col-span-2">
+            <h4 class="font-display font-bold text-white mb-3 flex items-center gap-2">
+              <span class="text-xl">💊</span> ASCOG Aspirin Risk Calculator (USPSTF Adapted)
+            </h4>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-xs accent-pink font-semibold mb-2">Major Risk Factors (≥ 1 ข้อ → ให้ ASA)</p>
+                <div id="asaMajor" class="space-y-1"></div>
+              </div>
+              <div>
+                <p class="text-xs accent-violet font-semibold mb-2">Moderate Risk Factors (≥ 2 ข้อ → พิจารณา ASA)</p>
+                <div id="asaModerate" class="space-y-1"></div>
+              </div>
+            </div>
+            <div id="asaScoreResult" class="glass-lite rounded-lg p-4 mt-4 text-center hidden"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="glass-dark border-t border-white/5 mt-12 py-6 no-print">
+  <div class="max-w-[1600px] mx-auto px-6 text-center text-xs text-slate-500">
+    <p class="mb-1">📚 อ้างอิง: RTCOG Clinical Practice Guidelines (CPG OB 66-029, 63-021, 64-026)</p>
+    <p>⚠️ คู่มือนี้เป็นเพียงข้อพิจารณา ไม่ใช้เป็นหลักฐานทางกฎหมาย · การดูแลรักษาขึ้นอยู่กับวิจารณญาณของแพทย์และบริบทของผู้ป่วย</p>
+    <p class="mt-2 font-mono accent-pink">Designed with ♥ for Thai healthcare professionals</p>
+  </div>
+</footer>
+
+<script>
+  // ============ Section Navigation ============
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector(`[data-tab="${id}"]`).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ============ First Visit Checklist ============
+  const firstVisitItems = [
+    { cat: 'ประวัติ', txt: 'ซักประวัติอายุรกรรม + ยา + แพ้' },
+    { cat: 'ประวัติ', txt: 'ประวัติศัลยกรรม / Bariatric surgery' },
+    { cat: 'ประวัติ', txt: 'ประวัติพันธุกรรมในครอบครัว' },
+    { cat: 'ประวัติ', txt: 'ประวัติสูติกรรม + การคลอดครั้งก่อน' },
+    { cat: 'ประวัติ', txt: 'LMP + EDC' },
+    { cat: 'ประวัติ', txt: 'คัดกรอง depression/anxiety' },
+    { cat: 'ประวัติ', txt: 'แอลกอฮอล์ บุหรี่ สารเสพติด' },
+    { cat: 'ประวัติ', txt: 'ความรุนแรงในครอบครัว (DV)' },
+    { cat: 'ตรวจ', txt: 'BP / น้ำหนัก / ส่วนสูง / BMI' },
+    { cat: 'ตรวจ', txt: 'ตรวจร่างกายทุกระบบ' },
+    { cat: 'ตรวจ', txt: 'PV: ปากมดลูก ขนาดมดลูก' },
+    { cat: 'Lab', txt: 'CBC + Hb/Hct' },
+    { cat: 'Lab', txt: 'Thalassemia screen (MCV+DCIP/HbE)' },
+    { cat: 'Lab', txt: 'ABO + Rh blood group' },
+    { cat: 'Lab', txt: 'Pap smear / HPV (ถ้าครบกำหนด)' },
+    { cat: 'Lab', txt: 'Urinalysis ± Urine culture' },
+    { cat: 'Lab', txt: 'VDRL (Reverse algorithm)' },
+    { cat: 'Lab', txt: 'HBsAg' },
+    { cat: 'Lab', txt: 'Anti-HIV' },
+    { cat: 'Lab', txt: 'USG dating' },
+    { cat: 'การประเมิน', txt: 'ประเมินความเสี่ยง PE → ASA?' },
+    { cat: 'การประเมิน', txt: 'ประเมินความเสี่ยง GDM → early test?' },
+    { cat: 'การประเมิน', txt: 'ประเมินความเสี่ยง preterm → CL plan?' },
+    { cat: 'การประเมิน', txt: 'Aneuploidy counseling + screening' },
+    { cat: 'ให้คำปรึกษา', txt: 'อาหาร · ออกกำลังกาย · งดบุหรี่/แอลกอฮอล์' },
+    { cat: 'เวชภัณฑ์', txt: 'Folic 0.4 mg/d + Iron 30 mg/d' },
+    { cat: 'เวชภัณฑ์', txt: 'Calcium 1,000 mg + Iodine 220 mcg/d' },
+    { cat: 'นัด', txt: 'นัดติดตามตามแผน WHO 8 visits' },
+  ];
+  const cl = document.getElementById('firstVisitChecklist');
+  firstVisitItems.forEach((item, i) => {
+    const id = `chk_${i}`;
+    cl.insertAdjacentHTML('beforeend', `
+      <div class="check-item rounded-lg p-2 flex items-start gap-3 cursor-pointer">
+        <input type="checkbox" id="${id}" class="mt-1 accent-pink-500">
+        <label for="${id}" class="text-xs flex-1 cursor-pointer">
+          <span class="text-[10px] uppercase tracking-wider text-pink-300/70 font-mono mr-2">${item.cat}</span>
+          <span class="text-slate-200">${item.txt}</span>
+        </label>
+      </div>
+    `);
+  });
+
+  // ============ Aspirin Risk Check (Section: Risk) ============
+  const asaList = [
+    { txt: 'เคยมีประวัติ Preeclampsia', major: true },
+    { txt: 'Multifetal pregnancy (แฝด)', major: true },
+    { txt: 'Chronic hypertension', major: true },
+    { txt: 'Diabetes (Type 1 or 2)', major: true },
+    { txt: 'โรคไต (Renal disease)', major: true },
+    { txt: 'Autoimmune (SLE, APS)', major: true },
+    { txt: 'ครรภ์แรก (Nulliparity)', major: false },
+    { txt: 'BMI ≥ 30 kg/m²', major: false },
+    { txt: 'ครอบครัว (แม่/พี่/น้อง) เป็น PE', major: false },
+    { txt: 'อายุ ≥ 35 ปี', major: false },
+    { txt: 'พื้นเพ Afro-Caribbean / South Asian', major: false },
+    { txt: 'ปัจจัยส่วนตัว: ทารกน้ำหนักน้อย, ผลตั้งครรภ์ไม่ดีในอดีต, > 10 ปีระหว่างครรภ์', major: false },
+  ];
+  const asaCheckEl = document.getElementById('asaCheck');
+  asaList.forEach((it, i) => {
+    asaCheckEl.insertAdjacentHTML('beforeend', `
+      <div class="check-item rounded-lg p-2 flex items-center gap-3 cursor-pointer">
+        <input type="checkbox" data-major="${it.major}" class="asa-chk accent-pink-500">
+        <span class="text-xs ${it.major ? 'text-pink-200' : 'text-violet-200'}">${it.txt}</span>
+        <span class="ml-auto text-[10px] font-mono ${it.major ? 'text-pink-400' : 'text-violet-400'}">${it.major ? 'MAJOR' : 'MOD'}</span>
+      </div>
+    `);
+  });
+  document.querySelectorAll('.asa-chk').forEach(c => c.addEventListener('change', updateASA));
+
+  function updateASA() {
+    const checked = document.querySelectorAll('.asa-chk:checked');
+    let major = 0, mod = 0;
+    checked.forEach(c => c.dataset.major === 'true' ? major++ : mod++);
+    const r = document.getElementById('asaResult');
+    r.classList.remove('hidden');
+    if (major >= 1) {
+      r.className = 'glass-lite rounded-xl p-4 text-center text-sm border-2 border-pink-400/40';
+      r.innerHTML = `<div class="text-pink-300 font-semibold text-lg mb-1">⚠️ แนะนำให้ Aspirin 150 mg/d</div>
+        <div class="text-xs text-slate-300">มี Major risk factor ${major} ข้อ → เริ่ม ASA ก่อนนอน 11-14+6 wk → 36 wk หรือจนคลอด</div>`;
+    } else if (mod >= 2) {
+      r.className = 'glass-lite rounded-xl p-4 text-center text-sm border-2 border-violet-400/40';
+      r.innerHTML = `<div class="text-violet-300 font-semibold text-lg mb-1">💡 พิจารณา Aspirin 150 mg/d</div>
+        <div class="text-xs text-slate-300">มี Moderate risk factor ${mod} ข้อ → พิจารณาเริ่ม ASA ตามดุลพินิจ</div>`;
+    } else if (mod === 1) {
+      r.className = 'glass-lite rounded-xl p-4 text-center text-sm border-2 border-amber-400/40';
+      r.innerHTML = `<div class="text-amber-300 font-semibold text-lg mb-1">📋 Moderate risk 1 ข้อ</div>
+        <div class="text-xs text-slate-300">ปกติไม่ต้อง ASA · ติดตามและประเมินซ้ำ · พิจารณา FIGO calculator</div>`;
+    } else {
+      r.className = 'glass-lite rounded-xl p-4 text-center text-sm border-2 border-emerald-400/40';
+      r.innerHTML = `<div class="text-emerald-300 font-semibold text-lg mb-1">✅ ความเสี่ยงต่ำ</div>
+        <div class="text-xs text-slate-300">ไม่จำเป็นต้องให้ Aspirin · ดูแลตามมาตรฐาน</div>`;
+    }
+  }
+
+  // ============ Calculators ============
+  function calcEDC() {
+    const lmp = document.getElementById('lmpInput').value;
+    if (!lmp) return;
+    const lmpDate = new Date(lmp);
+    const edc = new Date(lmpDate);
+    edc.setDate(edc.getDate() + 280);
+    const today = new Date();
+    const diffDays = Math.floor((today - lmpDate) / (1000 * 60 * 60 * 24));
+    const wk = Math.floor(diffDays / 7);
+    const d = diffDays % 7;
+    const tri = wk < 13 ? 'T1' : wk < 28 ? 'T2' : 'T3';
+    document.getElementById('edcResult').classList.remove('hidden');
+    document.getElementById('edcDate').textContent = edc.toLocaleDateString('th-TH', { day:'2-digit', month:'short', year:'numeric' });
+    document.getElementById('gaDisplay').textContent = `${wk}+${d} สัปดาห์`;
+    document.getElementById('trimesterDisplay').textContent = tri;
+  }
+
+  function calcBMI() {
+    const w = parseFloat(document.getElementById('weightInput').value);
+    const h = parseFloat(document.getElementById('heightInput').value) / 100;
+    if (!w || !h) return;
+    const bmi = w / (h * h);
+    let cat, color, note = '';
+    if (bmi < 18.5) { cat = 'น้ำหนักน้อย'; color = 'text-amber-300'; note = 'น้ำหนักขึ้นแนะนำ 12.5-18 kg'; }
+    else if (bmi < 25) { cat = 'ปกติ'; color = 'text-emerald-300'; note = 'น้ำหนักขึ้นแนะนำ 11.5-16 kg'; }
+    else if (bmi < 30) { cat = 'ท้วม'; color = 'text-amber-300'; note = 'น้ำหนักขึ้นแนะนำ 7-11.5 kg · เสี่ยง GDM/PE'; }
+    else if (bmi < 35) { cat = 'อ้วน I'; color = 'text-orange-300'; note = 'เสี่ยง PE,GDM · NST 32 wk'; }
+    else if (bmi < 40) { cat = 'อ้วน II'; color = 'text-red-300'; note = 'NST 1×/wk เริ่ม 37 wk'; }
+    else { cat = 'อ้วนรุนแรง'; color = 'text-red-400'; note = 'NST 1×/wk เริ่ม 34 wk'; }
+    document.getElementById('bmiResult').classList.remove('hidden');
+    document.getElementById('bmiValue').textContent = bmi.toFixed(1) + ' kg/m²';
+    document.getElementById('bmiCat').innerHTML = `<span class="${color}">${cat}</span>`;
+    document.getElementById('bmiNote').textContent = note;
+  }
+
+  function calcMAP() {
+    const s = parseFloat(document.getElementById('sbpInput').value);
+    const d = parseFloat(document.getElementById('dbpInput').value);
+    if (!s || !d) return;
+    const map = d + (s - d) / 3;
+    let cat, color;
+    if (s >= 160 || d >= 110) { cat = 'Severe HTN'; color = 'text-red-400'; }
+    else if (s >= 140 || d >= 90) { cat = 'HTN'; color = 'text-amber-300'; }
+    else { cat = 'ปกติ'; color = 'text-emerald-300'; }
+    document.getElementById('mapResult').classList.remove('hidden');
+    document.getElementById('mapValue').textContent = map.toFixed(1) + ' mmHg';
+    document.getElementById('mapCat').innerHTML = `<span class="${color}">${cat}</span>`;
+  }
+
+  // Bishop Score
+  const bishop = [
+    { name: 'การเปิด (Dilation, cm)', opts: ['ปิด (0)', '1-2 (1)', '3-4 (2)', '≥5 (3)'] },
+    { name: 'การบาง (Effacement, %)', opts: ['0-30 (0)', '40-50 (1)', '60-70 (2)', '≥80 (3)'] },
+    { name: 'Station', opts: ['-3 (0)', '-2 (1)', '-1, 0 (2)', '+1, +2 (3)'] },
+    { name: 'ความนุ่ม (Consistency)', opts: ['แข็ง (0)', 'ปานกลาง (1)', 'นุ่ม (2)'] },
+    { name: 'ตำแหน่ง (Position)', opts: ['Posterior (0)', 'Mid (1)', 'Anterior (2)'] },
+  ];
+  const bf = document.getElementById('bishopForm');
+  bishop.forEach((item, i) => {
+    let opts = item.opts.map((o, j) => `<option value="${j}">${o}</option>`).join('');
+    bf.insertAdjacentHTML('beforeend', `
+      <div class="flex items-center gap-2 text-xs">
+        <label class="flex-1 text-slate-300">${item.name}</label>
+        <select class="bishop-sel calc-input w-32" data-idx="${i}">${opts}</select>
+      </div>
+    `);
+  });
+  document.querySelectorAll('.bishop-sel').forEach(s => s.addEventListener('change', calcBishop));
+
+  function calcBishop() {
+    let total = 0;
+    document.querySelectorAll('.bishop-sel').forEach(s => total += parseInt(s.value));
+    let cat, color;
+    if (total >= 8) { cat = 'Favorable cervix'; color = 'text-emerald-300'; }
+    else if (total >= 6) { cat = 'Moderate (induction success)'; color = 'text-amber-300'; }
+    else { cat = 'Unfavorable (consider ripening)'; color = 'text-red-300'; }
+    document.getElementById('bishopResult').classList.remove('hidden');
+    document.getElementById('bishopValue').textContent = total + ' / 13';
+    document.getElementById('bishopCat').innerHTML = `<span class="${color}">${cat}</span>`;
+  }
+
+  // ASA Calculator (USPSTF)
+  const asaMajorList = [
+    'เคย Preeclampsia (โดยเฉพาะ adverse outcome)',
+    'Multifetal gestation',
+    'Chronic hypertension',
+    'Type 1 หรือ Type 2 diabetes',
+    'Renal disease',
+    'Autoimmune (SLE, APS)',
+  ];
+  const asaModList = [
+    'Nulliparity',
+    'BMI ≥ 30 kg/m²',
+    'ประวัติแม่/พี่/น้องมี PE',
+    'อายุ ≥ 35 ปี',
+    'Sociodemographic (Black race, low SES)',
+    'ปัจจัยส่วนตัว (low birth weight, IVF, &gt;10y between)',
+  ];
+  const am = document.getElementById('asaMajor'), amo = document.getElementById('asaModerate');
+  asaMajorList.forEach((t, i) => am.insertAdjacentHTML('beforeend', `
+    <label class="flex items-center gap-2 text-xs glass-lite rounded p-2 cursor-pointer hover:bg-pink-500/10">
+      <input type="checkbox" data-type="major" class="asa-score-chk accent-pink-500"><span class="text-slate-300">${t}</span>
+    </label>`));
+  asaModList.forEach((t, i) => amo.insertAdjacentHTML('beforeend', `
+    <label class="flex items-center gap-2 text-xs glass-lite rounded p-2 cursor-pointer hover:bg-violet-500/10">
+      <input type="checkbox" data-type="mod" class="asa-score-chk accent-violet-500"><span class="text-slate-300">${t}</span>
+    </label>`));
+  document.querySelectorAll('.asa-score-chk').forEach(c => c.addEventListener('change', () => {
+    let mj = 0, md = 0;
+    document.querySelectorAll('.asa-score-chk:checked').forEach(c => c.dataset.type === 'major' ? mj++ : md++);
+    const r = document.getElementById('asaScoreResult');
+    r.classList.remove('hidden');
+    if (mj >= 1) {
+      r.innerHTML = `<div class="text-pink-300 font-bold text-2xl mb-1">⚠️ START Aspirin 150 mg/d</div>
+        <div class="text-xs text-slate-300">Major risk ${mj} ข้อ · Moderate ${md} ข้อ · เริ่ม 11-14+6 wk → 36 wk</div>`;
+      r.style.borderColor = 'rgba(244, 114, 182, 0.6)';
+    } else if (md >= 2) {
+      r.innerHTML = `<div class="text-violet-300 font-bold text-2xl mb-1">💡 CONSIDER Aspirin 150 mg/d</div>
+        <div class="text-xs text-slate-300">Moderate risk ${md} ข้อ · พิจารณาตามบริบทของผู้ป่วย</div>`;
+      r.style.borderColor = 'rgba(196, 181, 253, 0.6)';
+    } else {
+      r.innerHTML = `<div class="text-emerald-300 font-bold text-2xl mb-1">✅ Low Risk</div>
+        <div class="text-xs text-slate-300">ไม่จำเป็นต้องให้ Aspirin · ดูแลตามมาตรฐาน · ประเมินซ้ำหากมีปัจจัยเสี่ยงเพิ่ม</div>`;
+      r.style.borderColor = 'rgba(110, 231, 183, 0.4)';
+    }
+    r.classList.add('border-2');
+  }));
+
+  // Init today's date for EDC convenience
+  const today = new Date();
+  document.getElementById('lmpInput').max = today.toISOString().split('T')[0];
+</script>
+</body>
+</html>
